@@ -302,43 +302,21 @@ open class Widget: GObjectRef, @preconcurrency CustomDebugStringConvertible {
         window?.close()
     }
 
-    /// Keeps the underlying GObject alive until this widget is destroyed.
+    /// Formerly kept the widget alive until GTK destroyed it; now does
+    /// nothing.
     ///
-    /// Call this on widgets that are created locally and would otherwise be
-    /// deallocated when the variable goes out of scope. This installs a
-    /// destroy handler that captures `self`, keeping the Swift wrapper alive
-    /// until GTK disposes the widget and the signal system releases the
-    /// handler on the next main-loop iteration.
-    ///
-    /// It is a no-op on windows (``GtkWindow-class`` and subclasses): GTK owns
-    /// toplevels, and "destroy" only fires when the last reference goes, so
-    /// the strong capture installed here would be a reference cycle.
-    ///
-    /// ```swift
-    /// let status = Label("Ready")
-    /// status.retainUntilClose()
-    /// // `status` is kept alive until the widget is destroyed, even though the
-    /// // local variable goes out of scope here.
-    /// ```
-    public func retainUntilClose() {
-        // GTK owns toplevel windows, and "destroy" only fires at the last
-        // unref, so a strong capture here would be a cycle: no-op for windows.
-        if isInstance(of: gtk_window_get_type()) {
-            return
-        }
-        // Guard against double-calling — idempotent.
-        let key = "swift-retained"
-        guard g_object_get_data(gobjectPointer, key) == nil else { return }
-        g_object_set_data(gobjectPointer, key, UnsafeMutableRawPointer(bitPattern: 1))
-
-        // Capture `self` in a destroy handler so the Swift wrapper's own
-        // reference keeps the GObject alive until GTK disposes the widget.
-        // SignalHelper already defers closure release to idle, avoiding
-        // re-entrant finalization during dispose.
-        onDestroy { [self] in
-            _ = self
-        }
-    }
+    /// It is not needed: the first wrapper of a GObject lives as long as
+    /// anything else references the object, so a presented dialog or popover
+    /// keeps its wrapper (and every handler that captures it weakly) alive
+    /// while GTK shows it, and both go once it closes. On a widget that is not
+    /// a window it used to install a `destroy` handler capturing the wrapper,
+    /// a reference cycle (`destroy` only fires at the last unref) that kept
+    /// the widget forever (swift-adwaita#7).
+    @available(
+        *, deprecated,
+        message: "Not needed: GTK keeps a presented widget, and its wrapper, alive. It used to leak non-window widgets."
+    )
+    public func retainUntilClose() {}
 
     /// The parent widget.
     public var parent: Widget? {
