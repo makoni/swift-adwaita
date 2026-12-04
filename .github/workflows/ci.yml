@@ -27,7 +27,7 @@ jobs:
           locale-gen en_US.UTF-8
 
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Swift version
         run: swift --version
@@ -61,7 +61,7 @@ jobs:
     # GUI session — see CONTRIBUTING.md for the local invocation.
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       # macos-26's default Xcode is 26.2 (Swift 6.2). Pick 26.4.1 to match
       # what swift-tools-version: 6.3 needs and what local devs typically use.
@@ -93,7 +93,7 @@ jobs:
       image: swift:6.3
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Check formatting
         run: swift-format lint --strict -r Sources/ Tests/
@@ -110,7 +110,7 @@ jobs:
           apt-get install -y libadwaita-1-dev libgtksourceview-5-dev libwebkitgtk-6.0-dev
 
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Build documentation
         run: |

@@ -31,16 +31,14 @@ sudo dnf install flatpak-builder
 Install the GNOME SDK and Swift extension from Flathub:
 
 ```bash
-# The swift6 extension must provide Swift 6.3+ — the 24.08 branch shown provides
-# 6.2 (below this package's floor), so substitute a newer branch that ships 6.3+.
-flatpak install flathub org.gnome.Sdk//48 org.freedesktop.Sdk.Extension.swift6//24.08
+flatpak install flathub org.gnome.Sdk//51 org.freedesktop.Sdk.Extension.swift6//26.08
 ```
 
-The GNOME 48 runtime includes libadwaita 1.7. The Swift SDK extension (based on
-freedesktop 24.08) provides Swift 6.2. This package targets
-`swift-tools-version: 6.3`, so build the Flatpak with a `swift6` SDK extension
-that provides Swift 6.3 or newer — the 24.08 extension above is now below the
-manifest floor and will reject it.
+The GNOME 51 runtime includes libadwaita 1.10 and GTK 4.24. Its Swift SDK
+extension (the freedesktop 26.08 branch) provides Swift 6.4. This package needs
+`swift-tools-version: 6.3`, so the extension has to match a runtime built on
+freedesktop 25.08 or newer: the 24.08 branch (GNOME 47 and 48) provides Swift
+6.2 and cannot build it.
 
 ### Project structure
 
@@ -60,7 +58,7 @@ Create `flatpak/com.example.MyApp.yml`:
 ```yaml
 app-id: com.example.MyApp
 runtime: org.gnome.Platform
-runtime-version: "48"
+runtime-version: "51"
 sdk: org.gnome.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.swift6
