@@ -199,7 +199,7 @@ struct LayoutAndMenuTests {
         let conn = carousel.onPageChanged { _ in
             called = true
         }
-        #expect(conn is SignalConnection)
+        #expect(conn.isConnected)
         conn.disconnect()
         _ = called
     }

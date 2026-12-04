@@ -417,12 +417,15 @@ struct NavigationMiscTests {
 
     @Test @MainActor func callbackAnimationTargetConvenience() {
         ensureAdwInit()
-        var received = false
-        let target = CallbackAnimationTarget { _ in
-            received = true
+        var received: Double?
+        let target = CallbackAnimationTarget { value in
+            received = value
         }
-        _ = target
-        // No crash creating target = success
+        // Skipping runs the animation to its end at once, handing the target
+        // the final value.
+        let animation = TimedAnimation(widget: Label(""), from: 0, to: 1, duration: 100, target: target)
+        animation.skip()
+        #expect(received == 1)
     }
 
     // MARK: - CSSProvider convenience

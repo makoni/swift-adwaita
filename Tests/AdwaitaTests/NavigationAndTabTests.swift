@@ -504,7 +504,7 @@ struct NavigationAndTabTests {
         #expect(page.pinned == false)
         #expect(page.selected == true)  // first page is auto-selected
         // child is read-only
-        #expect(page.child.pointer != nil)
+        #expect(gTypeName(of: page.child) == "GtkLabel")
     }
 }
 #endif

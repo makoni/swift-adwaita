@@ -170,7 +170,7 @@ final class ImageLoadingXCTests: XCTestCase {
 
         let picture = Adwaita.Picture()
         let player = try AnimatedImagePlayer(contentsOf: url, displayedBy: picture)
-        try XCTUnwrap(player != nil)
+        _ = try XCTUnwrap(player)
         XCTAssertTrue(player?.metadata == AnimatedImagePlayer.Metadata(width: 2, height: 2))
         XCTAssertTrue(player?.isPlaying == false)
     }
@@ -182,7 +182,7 @@ final class ImageLoadingXCTests: XCTestCase {
 
         let picture = Adwaita.Picture()
         let player = try AnimatedImagePlayer(contentsOf: url, displayedBy: picture)
-        try XCTUnwrap(player != nil)
+        _ = try XCTUnwrap(player)
 
         player?.start()
         XCTAssertTrue(player?.isPlaying == true)
@@ -210,7 +210,7 @@ final class ImageLoadingXCTests: XCTestCase {
         XCTAssertNil(picture.intrinsicSize)
 
         let player = try AnimatedImagePlayer(contentsOf: url, displayedBy: picture)
-        try XCTUnwrap(player != nil)
+        _ = try XCTUnwrap(player)
         XCTAssertTrue(picture.intrinsicSize?.width == 2)
         XCTAssertTrue(picture.intrinsicSize?.height == 2)
     }
@@ -222,7 +222,7 @@ final class ImageLoadingXCTests: XCTestCase {
 
         let picture = Adwaita.Picture()
         let player = try AnimatedImagePlayer(contentsOf: url, displayedBy: picture)
-        try XCTUnwrap(player != nil)
+        _ = try XCTUnwrap(player)
 
         let firstPaintable = gtk_picture_get_paintable(OpaquePointer(picture.pointer))
         XCTAssertNotNil(firstPaintable)

@@ -357,7 +357,7 @@ to use it.
 ### Windows
 
 - ``Window``
-- ``GtkWindow``
+- ``GtkWindow-class``
 - ``BottomSheet``
 
 ### System

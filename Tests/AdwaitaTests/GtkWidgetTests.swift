@@ -17,7 +17,7 @@ struct GtkWidgetTests {
         menu.append("Quit", action: "app.quit")
         menu.append("About", action: "app.about")
         // Should not crash
-        #expect(menu.pointer != nil)
+        #expect(gTypeName(of: menu) == "GMenu")
     }
 
     @Test @MainActor func gmenuSectionAndSubmenu() {
@@ -31,7 +31,7 @@ struct GtkWidgetTests {
         let submenu = GMenuRef()
         submenu.append("Zoom In", action: "app.zoom-in")
         menu.appendSubmenu("View", submenu: submenu)
-        #expect(menu.pointer != nil)
+        #expect(gTypeName(of: menu) == "GMenu")
     }
 
     @Test @MainActor func gmenuItemWithIcon() {
@@ -39,7 +39,7 @@ struct GtkWidgetTests {
         let item = GMenuItemRef(label: "Open", action: "app.open")
         item.setIconName("document-open-symbolic")
         item.setLabel("Open File")
-        #expect(item.pointer != nil)
+        #expect(gTypeName(of: item) == "GMenuItem")
     }
 
     @Test @MainActor func simpleActionCreation() {
@@ -63,7 +63,7 @@ struct GtkWidgetTests {
         menu.append("Item 1", action: "app.item1")
         let btn = MenuButton()
         btn.setMenuModel(menu)
-        #expect(btn.pointer != nil)
+        #expect(gTypeName(of: btn) == "GtkMenuButton")
     }
 
     // MARK: - New GTK Widget Tests
@@ -88,7 +88,7 @@ struct GtkWidgetTests {
         #expect(pb.pulseStep == 0.1)
         pb.pulse()
         // Should not crash
-        #expect(pb.pointer != nil)
+        #expect(gTypeName(of: pb) == "GtkProgressBar")
     }
 
     @Test @MainActor func scaleProperties() {
@@ -188,7 +188,7 @@ struct GtkWidgetTests {
     @Test @MainActor func gestureClickCreation() {
         ensureAdwInit()
         let gesture = GestureClick()
-        #expect(gesture.pointer != nil)
+        #expect(gTypeName(of: gesture) == "GtkGestureClick")
     }
 
     @Test @MainActor func gestureClickSignalConnection() {
@@ -213,7 +213,7 @@ struct GtkWidgetTests {
     @Test @MainActor func eventControllerKeyCreation() {
         ensureAdwInit()
         let controller = EventControllerKey()
-        #expect(controller.pointer != nil)
+        #expect(gTypeName(of: controller) == "GtkEventControllerKey")
     }
 
     @Test @MainActor func eventControllerKeySignalConnection() {
@@ -236,7 +236,7 @@ struct GtkWidgetTests {
     @Test @MainActor func eventControllerMotionCreation() {
         ensureAdwInit()
         let controller = EventControllerMotion()
-        #expect(controller.pointer != nil)
+        #expect(gTypeName(of: controller) == "GtkEventControllerMotion")
     }
 
     @Test @MainActor func eventControllerMotionSignalConnection() {
@@ -261,13 +261,13 @@ struct GtkWidgetTests {
     @Test @MainActor func eventControllerScrollCreation() {
         ensureAdwInit()
         let controller = EventControllerScroll()
-        #expect(controller.pointer != nil)
+        #expect(gTypeName(of: controller) == "GtkEventControllerScroll")
     }
 
     @Test @MainActor func eventControllerScrollWithFlags() {
         ensureAdwInit()
         let controller = EventControllerScroll(flags: GTK_EVENT_CONTROLLER_SCROLL_VERTICAL)
-        #expect(controller.pointer != nil)
+        #expect(gTypeName(of: controller) == "GtkEventControllerScroll")
     }
 
     @Test @MainActor func eventControllerScrollSignalConnection() {
@@ -344,8 +344,8 @@ struct GtkWidgetTests {
         var clicked = false
         let btn = Button(label: "Click", onClicked: { clicked = true })
         #expect(btn.label == "Click")
-        // The handler is connected; we cannot easily trigger it without a main loop,
-        // but we verify the button was created with the correct label.
+        btn.emitClicked()
+        #expect(clicked)
     }
 
     @Test @MainActor func buttonConvenienceInitWithIcon() {

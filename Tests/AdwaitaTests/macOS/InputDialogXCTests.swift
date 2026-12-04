@@ -32,7 +32,7 @@ final class InputDialogXCTests: XCTestCase {
     @MainActor func test_dragSourceCreation() {
         ensureAdwInit()
         let source = DragSource()
-        XCTAssertNotNil(source.pointer)
+        XCTAssertEqual(gTypeName(of: source), "GtkDragSource")
     }
 
     @MainActor func test_dragSourceActions() {
@@ -79,7 +79,7 @@ final class InputDialogXCTests: XCTestCase {
     @MainActor func test_dropTargetCreation() {
         ensureAdwInit()
         let target = DropTarget.forText()
-        XCTAssertNotNil(target.pointer)
+        XCTAssertEqual(gTypeName(of: target), "GtkDropTarget")
     }
 
     @MainActor func test_dropTargetProperties() {
@@ -125,7 +125,7 @@ final class InputDialogXCTests: XCTestCase {
     @MainActor func test_frameCreation() {
         ensureAdwInit()
         let frame = Frame(label: "Test")
-        XCTAssertNotNil(frame.pointer)
+        XCTAssertEqual(gTypeName(of: frame), "GtkFrame")
         XCTAssertTrue(frame.label == "Test")
     }
 
@@ -150,7 +150,7 @@ final class InputDialogXCTests: XCTestCase {
     @MainActor func test_centerBoxCreation() {
         ensureAdwInit()
         let cb = CenterBox()
-        XCTAssertNotNil(cb.pointer)
+        XCTAssertEqual(gTypeName(of: cb), "GtkCenterBox")
     }
 
     @MainActor func test_centerBoxChildren() {
@@ -172,7 +172,7 @@ final class InputDialogXCTests: XCTestCase {
     @MainActor func test_colorDialogButtonCreation() {
         ensureAdwInit()
         let btn = ColorDialogButton()
-        XCTAssertNotNil(btn.pointer)
+        XCTAssertEqual(gTypeName(of: btn), "GtkColorDialogButton")
     }
 
     @MainActor func test_colorDialogButtonRGBA() {
@@ -190,7 +190,7 @@ final class InputDialogXCTests: XCTestCase {
     @MainActor func test_fontDialogButtonCreation() {
         ensureAdwInit()
         let btn = FontDialogButton()
-        XCTAssertNotNil(btn.pointer)
+        XCTAssertEqual(gTypeName(of: btn), "GtkFontDialogButton")
     }
 
     // MARK: - Per-side margins

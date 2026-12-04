@@ -197,7 +197,7 @@ final class LayoutAndMenuXCTests: XCTestCase {
         let conn = carousel.onPageChanged { _ in
             called = true
         }
-        XCTAssertTrue(conn is SignalConnection)
+        XCTAssertTrue(conn.isConnected)
         conn.disconnect()
         _ = called
     }

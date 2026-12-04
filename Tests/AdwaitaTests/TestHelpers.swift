@@ -16,6 +16,57 @@ func isAdwSubclass<Sub: AnyObject, Super: AnyObject>(_: Sub.Type, of _: Super.Ty
     Sub.self is Super.Type
 }
 
+/// The GType name of the object a wrapper holds, e.g. `"GtkGrid"`: what a
+/// creation test checks, where comparing the (non-optional) pointer with
+/// `nil` checks nothing.
+@MainActor
+func gTypeName(of object: GObjectRef) -> String {
+    gTypeName(ofInstance: object.pointer)
+}
+
+/// A mutable flag a `@Sendable` callback can read after the test changes it
+/// (a captured `var` would be "mutated after capture"). GTK calls such
+/// callbacks on the main thread, synchronously.
+final class TestFlag: @unchecked Sendable {
+    var value: Bool
+    init(_ value: Bool) { self.value = value }
+}
+
+/// Reads a string GObject property, for properties a wrapper only writes.
+@MainActor
+func stringProperty(_ object: GObjectRef, _ name: String) -> String? {
+    var value = GValueRef("")
+    value.withUnsafeMutablePointer { g_object_get_property(object.gobjectPointer, name, $0) }
+    return value.stringValue
+}
+
+/// Reads a boolean GObject property, for properties a wrapper only writes.
+@MainActor
+func boolProperty(_ object: GObjectRef, _ name: String) -> Bool {
+    var value = GValueRef(false)
+    value.withUnsafeMutablePointer { g_object_get_property(object.gobjectPointer, name, $0) }
+    return value.boolValue
+}
+
+/// The GType of the object a wrapper holds.
+@MainActor
+func gTypeOf(_ object: GObjectRef) -> GType {
+    object.pointer.assumingMemoryBound(to: GTypeInstance.self).pointee.g_class.pointee.g_type
+}
+
+/// The GType name of the instance behind a C pointer (a model or selection
+/// pointer a wrapper exposes).
+func gTypeName(ofInstance pointer: UnsafeMutableRawPointer) -> String {
+    guard let name = g_type_name_from_instance(pointer.assumingMemoryBound(to: GTypeInstance.self)) else {
+        return ""
+    }
+    return String(cString: name)
+}
+
+func gTypeName(ofInstance pointer: OpaquePointer) -> String {
+    gTypeName(ofInstance: UnsafeMutableRawPointer(pointer))
+}
+
 /// One-time GTK/Adw init for tests that instantiate widgets.
 @MainActor
 func ensureAdwInit() {

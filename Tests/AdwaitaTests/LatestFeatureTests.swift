@@ -81,7 +81,7 @@ struct LatestFeatureTests {
         let revealer = Revealer()
         // Just verify it connects without crashing
         let conn = revealer.onChildRevealed {}
-        #expect(conn is SignalConnection)
+        #expect(conn.isConnected)
     }
 
     // MARK: - Expander Signal Tests
@@ -90,7 +90,7 @@ struct LatestFeatureTests {
         ensureAdwInit()
         let expander = Expander(label: "Details")
         let conn = expander.onExpanded {}
-        #expect(conn is SignalConnection)
+        #expect(conn.isConnected)
     }
 
     // MARK: - Popover Signal Tests
@@ -99,7 +99,7 @@ struct LatestFeatureTests {
         ensureAdwInit()
         let popover = Popover()
         let conn = popover.onVisibilityChanged {}
-        #expect(conn is SignalConnection)
+        #expect(conn.isConnected)
     }
 
     // MARK: - Gesture Convenience Tests
@@ -109,7 +109,7 @@ struct LatestFeatureTests {
         var clicked = false
         let label = Label("Click me")
         let conn = label.onClick { clicked = true }
-        #expect(conn is SignalConnection)
+        #expect(conn.isConnected)
         #expect(!clicked)
     }
 
@@ -119,21 +119,21 @@ struct LatestFeatureTests {
         let conn = label.onClick { nPress, x, y in
             _ = (nPress, x, y)
         }
-        #expect(conn is SignalConnection)
+        #expect(conn.isConnected)
     }
 
     @Test @MainActor func widgetOnLongPress() {
         ensureAdwInit()
         let label = Label("Hold me")
         let conn = label.onLongPress { x, y in _ = (x, y) }
-        #expect(conn is SignalConnection)
+        #expect(conn.isConnected)
     }
 
     @Test @MainActor func widgetOnSwipe() {
         ensureAdwInit()
         let label = Label("Swipe me")
         let conn = label.onSwipe { vx, vy in _ = (vx, vy) }
-        #expect(conn is SignalConnection)
+        #expect(conn.isConnected)
     }
 
     // MARK: - findChild Tests
@@ -244,14 +244,16 @@ struct LatestFeatureTests {
     @Test @MainActor func textTagMonospacePreset() {
         ensureAdwInit()
         let tag = TextTag.monospace()
-        // Just verify it doesn't crash — family is write-only
-        #expect(tag is TextTag)
+        // `family` has no getter on the wrapper; read the GObject property.
+        #expect(stringProperty(tag, "family") == "monospace")
+        #expect(stringProperty(tag, "name") == "monospace")
     }
 
     @Test @MainActor func textTagColoredPreset() {
         ensureAdwInit()
         let tag = TextTag.colored("red", name: "error")
-        #expect(tag is TextTag)
+        #expect(boolProperty(tag, "foreground-set"))
+        #expect(stringProperty(tag, "name") == "error")
     }
 
     // MARK: - Stack Signal Tests
@@ -260,7 +262,7 @@ struct LatestFeatureTests {
         ensureAdwInit()
         let stack = Stack()
         let conn = stack.onVisibleChildChanged {}
-        #expect(conn is SignalConnection)
+        #expect(conn.isConnected)
     }
 
     // MARK: - Entry Selection Tests
@@ -296,7 +298,7 @@ struct LatestFeatureTests {
         ensureAdwInit()
         let paned = Paned()
         let conn = paned.onPositionChanged {}
-        #expect(conn is SignalConnection)
+        #expect(conn.isConnected)
     }
 
     // MARK: - Notebook Fluent Tests

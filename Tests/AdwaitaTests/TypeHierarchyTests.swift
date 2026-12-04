@@ -87,8 +87,9 @@ struct TypeHierarchyTests {
 
     @Test @MainActor func adwInitFunctionExists() {
         ensureAdwInit()
-        let fn = adw_init
-        #expect(fn != nil)
+        // A function reference is never nil; what matters is that calling
+        // it took effect.
+        #expect(adw_is_initialized() != 0)
     }
 
     // MARK: - Generated Wrapper Coverage

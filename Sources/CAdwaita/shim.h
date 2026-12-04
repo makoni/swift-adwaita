@@ -930,3 +930,41 @@ static inline const char *cadw_current_messages_locale(void) {
 static inline const char *cadw_activate_locale_from_environment(void) {
     return setlocale(LC_ALL, "");
 }
+
+// ---------------------------------------------------------------------------
+// AdwEnumListModel / AdwEnumListItem (deprecated in libadwaita 1.10).
+//
+// libadwaita 1.10 deprecates them in favour of GTK 4.24's GtkEnumList, which
+// the libadwaita 1.5 / GTK 4.14 floor does not have. Call them through these
+// shims until the floor reaches GTK 4.24; then EnumListModel and EnumListItem
+// move to gtk_enum_list_*.
+// ---------------------------------------------------------------------------
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+
+static inline AdwEnumListModel *swiftadw_enum_list_model_new(GType enum_type) {
+    return adw_enum_list_model_new(enum_type);
+}
+
+static inline GType swiftadw_enum_list_model_get_enum_type(AdwEnumListModel *model) {
+    return adw_enum_list_model_get_enum_type(model);
+}
+
+static inline guint swiftadw_enum_list_model_find_position(AdwEnumListModel *model, int value) {
+    return adw_enum_list_model_find_position(model, value);
+}
+
+static inline const char *swiftadw_enum_list_item_get_name(AdwEnumListItem *item) {
+    return adw_enum_list_item_get_name(item);
+}
+
+static inline const char *swiftadw_enum_list_item_get_nick(AdwEnumListItem *item) {
+    return adw_enum_list_item_get_nick(item);
+}
+
+static inline int swiftadw_enum_list_item_get_value(AdwEnumListItem *item) {
+    return adw_enum_list_item_get_value(item);
+}
+
+#pragma GCC diagnostic pop

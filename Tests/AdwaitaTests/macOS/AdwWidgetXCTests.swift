@@ -116,7 +116,7 @@ final class AdwWidgetXCTests: XCTestCase {
         ensureAdwInit()
         guard let spinner = Spinner() else { return }
         // Spinner should be instantiable
-        XCTAssertNotNil(spinner.pointer)
+        XCTAssertEqual(gTypeName(of: spinner), "AdwSpinner")
     }
 
     @MainActor func test_buttonContentProperties() {

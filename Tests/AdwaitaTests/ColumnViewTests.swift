@@ -17,7 +17,7 @@ struct ColumnViewTests {
         store.appendPlaceholder()
         let selection = SingleSelection(model: store)
         let columnView = ColumnView(model: selection)
-        #expect(columnView.pointer != nil)
+        #expect(gTypeName(of: columnView) == "GtkColumnView")
     }
 
     @Test @MainActor func columnViewCreationWithNoSelection() {
@@ -26,7 +26,7 @@ struct ColumnViewTests {
         store.appendPlaceholder()
         let selection = NoSelection(model: store)
         let columnView = ColumnView(model: selection)
-        #expect(columnView.pointer != nil)
+        #expect(gTypeName(of: columnView) == "GtkColumnView")
     }
 
     @Test @MainActor func columnViewCreationWithMultiSelection() {
@@ -35,7 +35,7 @@ struct ColumnViewTests {
         store.appendPlaceholder()
         let selection = MultiSelection(model: store)
         let columnView = ColumnView(model: selection)
-        #expect(columnView.pointer != nil)
+        #expect(gTypeName(of: columnView) == "GtkColumnView")
     }
 
     @Test @MainActor func columnViewShowRowSeparators() {
@@ -165,7 +165,7 @@ struct ColumnViewTests {
 
         columnView.appendColumn(col1)
         columnView.appendColumn(col2)
-        #expect(columnView.pointer != nil)
+        #expect(gTypeName(of: columnView) == "GtkColumnView")
     }
 
     @Test @MainActor func columnViewRemoveColumn() {
@@ -178,7 +178,7 @@ struct ColumnViewTests {
         let column = ColumnViewColumn(title: "Temp", factory: factory)
         columnView.appendColumn(column)
         columnView.removeColumn(column)
-        #expect(columnView.pointer != nil)
+        #expect(gTypeName(of: columnView) == "GtkColumnView")
     }
 
     @Test @MainActor func columnViewInsertColumn() {
@@ -197,7 +197,7 @@ struct ColumnViewTests {
         columnView.appendColumn(col1)
         columnView.appendColumn(col2)
         columnView.insertColumn(col3, at: 1)
-        #expect(columnView.pointer != nil)
+        #expect(gTypeName(of: columnView) == "GtkColumnView")
     }
 
 }

@@ -42,7 +42,7 @@ struct LatestFeatureTests2 {
         ensureAdwInit()
         let spin = SpinButton(min: 0, max: 100, step: 1)
         let conn = spin.onValueChanged {}
-        #expect(conn is SignalConnection)
+        #expect(conn.isConnected)
     }
 
     // MARK: - GestureClick Button Tests
@@ -60,21 +60,21 @@ struct LatestFeatureTests2 {
         ensureAdwInit()
         let label = Label("Test")
         let conn = label.onDoubleClick {}
-        #expect(conn is SignalConnection)
+        #expect(conn.isConnected)
     }
 
     @Test @MainActor func widgetOnRightClick() {
         ensureAdwInit()
         let label = Label("Test")
         let conn = label.onRightClick { x, y in _ = (x, y) }
-        #expect(conn is SignalConnection)
+        #expect(conn.isConnected)
     }
 
     @Test @MainActor func widgetOnRightClickSimple() {
         ensureAdwInit()
         let label = Label("Test")
         let conn = label.onRightClick {}
-        #expect(conn is SignalConnection)
+        #expect(conn.isConnected)
     }
 
     // MARK: - Scale Fluent Tests

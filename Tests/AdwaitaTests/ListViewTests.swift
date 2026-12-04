@@ -48,7 +48,7 @@ struct ListViewTests {
         let store = ListStore()
         store.appendPlaceholder()
         let selection = NoSelection(model: store)
-        #expect(selection.selectionModelPointer != nil)
+        #expect(gTypeName(ofInstance: selection.selectionModelPointer) == "GtkNoSelection")
     }
 
     @Test @MainActor func singleSelectionCreation() {
@@ -76,7 +76,7 @@ struct ListViewTests {
     @Test @MainActor func signalListItemFactoryCreation() {
         ensureAdwInit()
         let factory = SignalListItemFactory()
-        #expect(factory.pointer != nil)
+        #expect(gTypeName(of: factory) == "GtkSignalListItemFactory")
     }
 
     @Test @MainActor func listViewCreation() {
@@ -110,7 +110,7 @@ struct ListViewTests {
         let factory = SignalListItemFactory()
         let selection = SingleSelection(model: store)
         let listView = ListView(model: selection, factory: factory)
-        #expect(listView.pointer != nil)
+        #expect(gTypeName(of: listView) == "GtkListView")
         #expect(selection.selected == 0)
     }
 
@@ -122,14 +122,14 @@ struct ListViewTests {
         store.appendPlaceholder()
         store.appendPlaceholder()
         let selection = MultiSelection(model: store)
-        #expect(selection.selectionModelPointer != nil)
+        #expect(gTypeName(ofInstance: selection.selectionModelPointer) == "GtkMultiSelection")
     }
 
     @Test @MainActor func multiSelectionWithStringList() {
         ensureAdwInit()
         let strings = StringList(["a", "b", "c"])
         let selection = MultiSelection(model: strings)
-        #expect(selection.selectionModelPointer != nil)
+        #expect(gTypeName(ofInstance: selection.selectionModelPointer) == "GtkMultiSelection")
     }
 
     @Test @MainActor func multiSelectionSelectItem() {
@@ -218,7 +218,7 @@ struct ListViewTests {
         let factory = SignalListItemFactory()
         let selection = MultiSelection(model: store)
         let listView = ListView(model: selection, factory: factory)
-        #expect(listView.pointer != nil)
+        #expect(gTypeName(of: listView) == "GtkListView")
     }
 
     // MARK: - CustomFilter & FilterListModel Tests
@@ -226,7 +226,7 @@ struct ListViewTests {
     @Test @MainActor func customFilterCreation() {
         ensureAdwInit()
         let filter = CustomFilter { _ in true }
-        #expect(filter.pointer != nil)
+        #expect(gTypeName(of: filter) == "GtkCustomFilter")
     }
 
     @Test @MainActor func filterListModelCreation() {
@@ -238,7 +238,7 @@ struct ListViewTests {
         let filter = CustomFilter { _ in true }
         let filtered = FilterListModel(model: store, filter: filter)
         #expect(filtered.count == 3)
-        #expect(filtered.listModelPointer != nil)
+        #expect(gTypeName(ofInstance: filtered.listModelPointer) == "GtkFilterListModel")
     }
 
     @Test @MainActor func filterListModelRejectsAll() {
@@ -265,19 +265,19 @@ struct ListViewTests {
 
     @Test @MainActor func customFilterChanged() {
         ensureAdwInit()
-        var showAll = true
-        let filter = CustomFilter { _ in showAll }
+        let showAll = TestFlag(true)
+        let filter = CustomFilter { _ in showAll.value }
         let store = ListStore()
         store.appendPlaceholder()
         store.appendPlaceholder()
         let filtered = FilterListModel(model: store, filter: filter)
         #expect(filtered.count == 2)
 
-        showAll = false
+        showAll.value = false
         filter.changed()
         #expect(filtered.count == 0)
 
-        showAll = true
+        showAll.value = true
         filter.changed()
         #expect(filtered.count == 2)
     }
@@ -291,7 +291,7 @@ struct ListViewTests {
         let filter = CustomFilter { _ in true }
         let filtered = FilterListModel(model: store, filter: filter)
         let selection = NoSelection(listModel: filtered.listModelPointer)
-        #expect(selection.selectionModelPointer != nil)
+        #expect(gTypeName(ofInstance: selection.selectionModelPointer) == "GtkNoSelection")
     }
 
     // MARK: - CustomSorter & SortListModel Tests
@@ -299,7 +299,7 @@ struct ListViewTests {
     @Test @MainActor func customSorterCreation() {
         ensureAdwInit()
         let sorter = CustomSorter { _, _ in 0 }
-        #expect(sorter.pointer != nil)
+        #expect(gTypeName(of: sorter) == "GtkCustomSorter")
     }
 
     @Test @MainActor func sortListModelCreation() {
@@ -311,7 +311,7 @@ struct ListViewTests {
         let sorter = CustomSorter { _, _ in 0 }
         let sorted = SortListModel(model: store, sorter: sorter)
         #expect(sorted.count == 3)
-        #expect(sorted.listModelPointer != nil)
+        #expect(gTypeName(ofInstance: sorted.listModelPointer) == "GtkSortListModel")
     }
 
     @Test @MainActor func sortListModelPreservesCount() {
@@ -353,7 +353,7 @@ struct ListViewTests {
         let sorter = CustomSorter { _, _ in 0 }
         let sorted = SortListModel(model: store, sorter: sorter)
         let selection = SingleSelection(listModel: sorted.listModelPointer)
-        #expect(selection.selectionModelPointer != nil)
+        #expect(gTypeName(ofInstance: selection.selectionModelPointer) == "GtkSingleSelection")
         #expect(selection.selected == 0)
     }
 
@@ -370,7 +370,7 @@ struct ListViewTests {
         #expect(sorted.count == 5)
 
         let selection = NoSelection(listModel: sorted.listModelPointer)
-        #expect(selection.selectionModelPointer != nil)
+        #expect(gTypeName(ofInstance: selection.selectionModelPointer) == "GtkNoSelection")
     }
 
 }

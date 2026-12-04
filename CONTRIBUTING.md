@@ -82,7 +82,7 @@ Sources/
   CGtkSource/        gtksourceview-5 system bridge
   GObjectSupport/    GObject lifecycle, signals, GVariant, GValue
   Adwaita/
-    Generated/       74 auto-generated Adwaita widget wrappers
+    Generated/       72 auto-generated Adwaita widget wrappers
     GtkWidgets/      103 hand-written GTK widget wrappers
     Documentation.docc/  DocC tutorials and guides
   DemoAppLib/        Demo gallery library — 78 examples + helpers
@@ -91,7 +91,7 @@ Tests/
   AdwaitaTests/      swift-testing suite, gated #if !os(macOS) (Linux: 1194 tests)
   AdwaitaTests/macOS/ XCTest mirror suite, gated #if os(macOS) (macOS: 1181 tests)
 Tools/
-  AdwaitaCodeGen/    GIR parser + Swift generator for the 74 Adwaita wrappers
+  AdwaitaCodeGen/    GIR parser + Swift generator for the 72 Adwaita wrappers
 examples/
   macos/DemoApp/     Xcode project that wraps DemoAppLib as a .app bundle
 ```

@@ -117,7 +117,7 @@ struct BreakpointButtonTests {
         let bp = Breakpoint.minWidth(600)
         var applied = false
         let conn = bp.onApply { applied = true }
-        #expect(conn is SignalConnection)
+        #expect(conn.isConnected)
         conn.disconnect()
         _ = applied
     }
@@ -127,7 +127,7 @@ struct BreakpointButtonTests {
         let bp = Breakpoint.maxWidth(800)
         var unapplied = false
         let conn = bp.onUnapply { unapplied = true }
-        #expect(conn is SignalConnection)
+        #expect(conn.isConnected)
         conn.disconnect()
         _ = unapplied
     }
@@ -202,7 +202,7 @@ struct BreakpointButtonTests {
         let btn = SplitButton()
         var clicked = false
         let conn = btn.onClicked { clicked = true }
-        #expect(conn is SignalConnection)
+        #expect(conn.isConnected)
         conn.disconnect()
         _ = clicked
     }

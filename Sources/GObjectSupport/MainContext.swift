@@ -240,7 +240,7 @@ public enum MainContext {
     /// Non-blocking: if the queue is empty, this returns `0` without
     /// waiting. Intended for tests and other synchronous call sites that
     /// need pending idles/timeouts (including those scheduled by
-    /// ``task(_:)``, ``idle(_:)``, and GTK's own destroy machinery) to
+    /// ``task(priority:_:)``, ``idle(_:)``, and GTK's own destroy machinery) to
     /// run before the next assertion.
     ///
     /// - Returns: The number of iterations that dispatched a source.

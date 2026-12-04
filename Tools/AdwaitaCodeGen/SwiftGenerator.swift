@@ -14,6 +14,8 @@ let deprecatedClasses: Set<String> = [
 let handWrittenClasses: Set<String> = [
     "Application", "ApplicationWindow",
     "HeaderBar", "ToolbarView", "StatusPage",
+    // Deprecated in libadwaita 1.10; hand-written to call through shims.
+    "EnumListModel", "EnumListItem",
 ]
 
 // MARK: - Opaque (final) C types — from G_DECLARE_FINAL_TYPE in headers

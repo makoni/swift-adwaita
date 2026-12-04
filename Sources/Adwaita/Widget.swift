@@ -261,7 +261,7 @@ open class Widget: GObjectRef, @preconcurrency CustomDebugStringConvertible {
         return Widget(borrowing: UnsafeMutableRawPointer(ptr))
     }
 
-    /// The containing ``GtkWindow``, if this widget is inside a window.
+    /// The containing ``GtkWindow-class``, if this widget is inside a window.
     ///
     /// This walks up the widget parent chain to find the nearest containing
     /// toplevel window. Use this
@@ -310,7 +310,7 @@ open class Widget: GObjectRef, @preconcurrency CustomDebugStringConvertible {
     /// until GTK disposes the widget and the signal system releases the
     /// handler on the next main-loop iteration.
     ///
-    /// It is a no-op on windows (``GtkWindow`` and subclasses): GTK owns
+    /// It is a no-op on windows (``GtkWindow-class`` and subclasses): GTK owns
     /// toplevels, and "destroy" only fires when the last reference goes, so
     /// the strong capture installed here would be a reference cycle.
     ///

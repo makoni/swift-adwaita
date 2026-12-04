@@ -94,7 +94,7 @@ activates the one it belongs to. An action registered on the ``Application``
 is shared, so an accelerator bound to it fires once no matter how many windows
 are open — and then something has to decide which window it meant.
 
-``GtkWindow/isActive`` answers that. It mirrors `gtk_window_is_active`, so it is
+``GtkWindow-class/isActive`` answers that. It mirrors `gtk_window_is_active`, so it is
 true for the toplevel the window manager currently focuses:
 
 ```swift

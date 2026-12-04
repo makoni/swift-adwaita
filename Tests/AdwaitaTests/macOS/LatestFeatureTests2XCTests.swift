@@ -41,7 +41,7 @@ final class LatestFeatureXCTests2: XCTestCase {
         ensureAdwInit()
         let spin = SpinButton(min: 0, max: 100, step: 1)
         let conn = spin.onValueChanged {}
-        XCTAssertTrue(conn is SignalConnection)
+        XCTAssertTrue(conn.isConnected)
     }
 
     // MARK: - GestureClick Button Tests
@@ -59,21 +59,21 @@ final class LatestFeatureXCTests2: XCTestCase {
         ensureAdwInit()
         let label = Label("Test")
         let conn = label.onDoubleClick {}
-        XCTAssertTrue(conn is SignalConnection)
+        XCTAssertTrue(conn.isConnected)
     }
 
     @MainActor func test_widgetOnRightClick() {
         ensureAdwInit()
         let label = Label("Test")
         let conn = label.onRightClick { x, y in _ = (x, y) }
-        XCTAssertTrue(conn is SignalConnection)
+        XCTAssertTrue(conn.isConnected)
     }
 
     @MainActor func test_widgetOnRightClickSimple() {
         ensureAdwInit()
         let label = Label("Test")
         let conn = label.onRightClick {}
-        XCTAssertTrue(conn is SignalConnection)
+        XCTAssertTrue(conn.isConnected)
     }
 
     // MARK: - Scale Fluent Tests

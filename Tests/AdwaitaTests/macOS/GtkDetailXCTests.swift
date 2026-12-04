@@ -13,7 +13,7 @@ final class GtkDetailXCTests: XCTestCase {
     @MainActor func test_gridCreation() {
         ensureAdwInit()
         let grid = Grid()
-        XCTAssertNotNil(grid.pointer)
+        XCTAssertEqual(gTypeName(of: grid), "GtkGrid")
     }
 
     @MainActor func test_gridProperties() {
@@ -63,7 +63,7 @@ final class GtkDetailXCTests: XCTestCase {
     @MainActor func test_popoverCreation() {
         ensureAdwInit()
         let popover = Popover()
-        XCTAssertNotNil(popover.pointer)
+        XCTAssertEqual(gTypeName(of: popover), "GtkPopover")
     }
 
     @MainActor func test_popoverProperties() {
@@ -94,7 +94,7 @@ final class GtkDetailXCTests: XCTestCase {
         ensureAdwInit()
         let menuModel = GMenuRef()
         let menu = PopoverMenu(model: menuModel)
-        XCTAssertNotNil(menu.pointer)
+        XCTAssertEqual(gTypeName(of: menu), "GtkPopoverMenu")
     }
 
     // MARK: - Picture
@@ -102,7 +102,7 @@ final class GtkDetailXCTests: XCTestCase {
     @MainActor func test_pictureCreation() {
         ensureAdwInit()
         let picture = Adwaita.Picture()
-        XCTAssertNotNil(picture.pointer)
+        XCTAssertEqual(gTypeName(of: picture), "GtkPicture")
     }
 
     @MainActor func test_pictureCanShrink() {
@@ -126,7 +126,7 @@ final class GtkDetailXCTests: XCTestCase {
     @MainActor func test_dropDownFromStrings() {
         ensureAdwInit()
         let dd = DropDown(strings: ["One", "Two", "Three"])
-        XCTAssertNotNil(dd.pointer)
+        XCTAssertEqual(gTypeName(of: dd), "GtkDropDown")
         XCTAssertTrue(dd.selected == 0)
     }
 
@@ -180,7 +180,7 @@ final class GtkDetailXCTests: XCTestCase {
     @MainActor func test_panedCreation() {
         ensureAdwInit()
         let paned = Paned()
-        XCTAssertNotNil(paned.pointer)
+        XCTAssertEqual(gTypeName(of: paned), "GtkPaned")
     }
 
     @MainActor func test_panedProperties() {
@@ -213,7 +213,7 @@ final class GtkDetailXCTests: XCTestCase {
     @MainActor func test_expanderCreation() {
         ensureAdwInit()
         let exp = Expander(label: "Details")
-        XCTAssertNotNil(exp.pointer)
+        XCTAssertEqual(gTypeName(of: exp), "GtkExpander")
     }
 
     @MainActor func test_expanderProperties() {
@@ -242,7 +242,7 @@ final class GtkDetailXCTests: XCTestCase {
     @MainActor func test_notebookCreation() {
         ensureAdwInit()
         let nb = Notebook()
-        XCTAssertNotNil(nb.pointer)
+        XCTAssertEqual(gTypeName(of: nb), "GtkNotebook")
         XCTAssertTrue(nb.nPages == 0)
     }
 
@@ -294,7 +294,7 @@ final class GtkDetailXCTests: XCTestCase {
     @MainActor func test_gestureLongPressCreation() {
         ensureAdwInit()
         let gesture = GestureLongPress()
-        XCTAssertNotNil(gesture.pointer)
+        XCTAssertEqual(gTypeName(of: gesture), "GtkGestureLongPress")
     }
 
     @MainActor func test_gestureLongPressDelayFactor() {
@@ -318,7 +318,7 @@ final class GtkDetailXCTests: XCTestCase {
     @MainActor func test_gestureDragCreation() {
         ensureAdwInit()
         let gesture = GestureDrag()
-        XCTAssertNotNil(gesture.pointer)
+        XCTAssertEqual(gTypeName(of: gesture), "GtkGestureDrag")
     }
 
     @MainActor func test_gestureDragSignals() {
@@ -337,7 +337,7 @@ final class GtkDetailXCTests: XCTestCase {
     @MainActor func test_eventControllerFocusCreation() {
         ensureAdwInit()
         let focus = EventControllerFocus()
-        XCTAssertNotNil(focus.pointer)
+        XCTAssertEqual(gTypeName(of: focus), "GtkEventControllerFocus")
         XCTAssertFalse(focus.isFocus)
         XCTAssertFalse(focus.containsFocus)
     }
@@ -356,7 +356,7 @@ final class GtkDetailXCTests: XCTestCase {
     @MainActor func test_fileDialogCreation() {
         ensureAdwInit()
         let dialog = FileDialog()
-        XCTAssertNotNil(dialog.pointer)
+        XCTAssertEqual(gTypeName(of: dialog), "GtkFileDialog")
     }
 
     @MainActor func test_fileDialogProperties() {
@@ -377,7 +377,7 @@ final class GtkDetailXCTests: XCTestCase {
     @MainActor func test_colorDialogCreation() {
         ensureAdwInit()
         let dialog = ColorDialog()
-        XCTAssertNotNil(dialog.pointer)
+        XCTAssertEqual(gTypeName(of: dialog), "GtkColorDialog")
     }
 
     @MainActor func test_colorDialogProperties() {
@@ -449,7 +449,7 @@ final class GtkDetailXCTests: XCTestCase {
     @MainActor func test_fontDialogCreation() {
         ensureAdwInit()
         let dialog = FontDialog()
-        XCTAssertNotNil(dialog.pointer)
+        XCTAssertEqual(gTypeName(of: dialog), "GtkFontDialog")
     }
 
     @MainActor func test_fontDialogProperties() {

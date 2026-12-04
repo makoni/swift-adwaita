@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: 2026 Sergey Armodin
 
-// Auto-generated from Adw-1.gir — do not edit
+// Hand-written since libadwaita 1.10 deprecated the class: it calls through
+// the CAdwaita shims, which keep the deprecation out of the build.
 import CAdwaita
 import GObjectSupport
 
@@ -27,13 +28,13 @@ public final class EnumListModel: GObjectRef {
 
     /// Creates a new `EnumListModel`.
     public init(enumType: GType) {
-        let ptr = adw_enum_list_model_new(enumType)!
+        let ptr = swiftadw_enum_list_model_new(enumType)!
         super.init(raw: UnsafeMutableRawPointer(ptr))
     }
 
     /// The GLib type of the enum this model represents.
     public var enumType: GType {
-        adw_enum_list_model_get_enum_type(opaquePointer)
+        swiftadw_enum_list_model_get_enum_type(opaquePointer)
     }
 
     /// Finds the position of the item with the given enum value in the model.
@@ -42,6 +43,6 @@ public final class EnumListModel: GObjectRef {
     /// - Returns: The zero-based index of the matching item, or `GTK_INVALID_LIST_POSITION` if not found.
     @discardableResult
     public func findPosition(_ value: Int) -> Int {
-        Int(adw_enum_list_model_find_position(opaquePointer, Int32(value)))
+        Int(swiftadw_enum_list_model_find_position(opaquePointer, Int32(value)))
     }
 }

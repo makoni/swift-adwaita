@@ -19,7 +19,7 @@ final class SystemXCTests: XCTestCase {
         store.appendPlaceholder()
         let selection = SingleSelection(model: store)
         let filtered = SelectionFilterModel(model: selection)
-        XCTAssertNotNil(filtered.pointer)
+        XCTAssertEqual(gTypeName(of: filtered), "GtkSelectionFilterModel")
         // SingleSelection selects item 0 by default
         XCTAssertTrue(filtered.count == 1)
     }
@@ -32,7 +32,7 @@ final class SystemXCTests: XCTestCase {
         store.appendPlaceholder()
         let selection = MultiSelection(model: store)
         let filtered = SelectionFilterModel(model: selection)
-        XCTAssertNotNil(filtered.pointer)
+        XCTAssertEqual(gTypeName(of: filtered), "GtkSelectionFilterModel")
         // No items selected by default in MultiSelection
         XCTAssertTrue(filtered.count == 0)
     }
@@ -43,7 +43,7 @@ final class SystemXCTests: XCTestCase {
         store.appendPlaceholder()
         let selection = SingleSelection(model: store)
         let filtered = SelectionFilterModel(model: selection)
-        XCTAssertNotNil(filtered.listModelPointer)
+        XCTAssertEqual(gTypeName(ofInstance: filtered.listModelPointer), "GtkSelectionFilterModel")
     }
 
     @MainActor func test_selectionFilterModelReflectsSelectionChanges() {
@@ -67,7 +67,7 @@ final class SystemXCTests: XCTestCase {
         store.appendPlaceholder()
         let selection = SingleSelection(model: store)
         let filtered = SelectionFilterModel(selectionModel: selection.selectionModelPointer)
-        XCTAssertNotNil(filtered.pointer)
+        XCTAssertEqual(gTypeName(of: filtered), "GtkSelectionFilterModel")
         XCTAssertTrue(filtered.count == 1)
     }
 
@@ -93,7 +93,7 @@ final class SystemXCTests: XCTestCase {
     @MainActor func test_gestureSwipeCreation() {
         ensureAdwInit()
         let gesture = GestureSwipe()
-        XCTAssertNotNil(gesture.pointer)
+        XCTAssertEqual(gTypeName(of: gesture), "GtkGestureSwipe")
     }
 
     @MainActor func test_gestureSwipeVelocityBeforeDrag() {
@@ -108,7 +108,7 @@ final class SystemXCTests: XCTestCase {
         let box = Box(orientation: .vertical, spacing: 0)
         let gesture = GestureSwipe()
         box.addController(gesture)
-        XCTAssertNotNil(gesture.pointer)
+        XCTAssertEqual(gTypeName(of: gesture), "GtkGestureSwipe")
     }
 
     @MainActor func test_gestureSwipeInheritsFromGObjectRef() {
@@ -177,7 +177,8 @@ final class SystemXCTests: XCTestCase {
         let box = Box(orientation: .vertical, spacing: 0)
         // Ensure clipboard is accessible (won't crash)
         let clipboard = box.clipboard
-        XCTAssertNotNil(clipboard.pointer)
+        // The concrete class depends on the backend (X11, Wayland, macOS).
+        XCTAssertTrue(g_type_is_a(gTypeOf(clipboard), gdk_clipboard_get_type()) != 0)
         // readTexture is async — just verify the method exists and can be called
         // In test environment, no texture on clipboard is expected
     }
@@ -188,7 +189,8 @@ final class SystemXCTests: XCTestCase {
         ensureAdwInit()
         let label = Label("test")
         let display = label.display
-        XCTAssertNotNil(display.pointer)
+        // The concrete class depends on the backend (X11, Wayland, macOS).
+        XCTAssertTrue(g_type_is_a(gTypeOf(display), gdk_display_get_type()) != 0)
         // See test_displayName: Quartz does not expose a display identifier.
         _ = display.name
     }
@@ -453,7 +455,8 @@ final class SystemXCTests: XCTestCase {
             }
         }
         listBox.invalidateHeaders()
-        // No crash = success, header func was set
+        XCTAssertTrue(headerCalled)
+        XCTAssertTrue(row1.header != nil)
     }
 
     @MainActor func test_listBoxClearHeaderFunc() {

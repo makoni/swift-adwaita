@@ -14,7 +14,7 @@ struct GtkDetailTests {
     @Test @MainActor func gridCreation() {
         ensureAdwInit()
         let grid = Grid()
-        #expect(grid.pointer != nil)
+        #expect(gTypeName(of: grid) == "GtkGrid")
     }
 
     @Test @MainActor func gridProperties() {
@@ -64,7 +64,7 @@ struct GtkDetailTests {
     @Test @MainActor func popoverCreation() {
         ensureAdwInit()
         let popover = Popover()
-        #expect(popover.pointer != nil)
+        #expect(gTypeName(of: popover) == "GtkPopover")
     }
 
     @Test @MainActor func popoverProperties() {
@@ -95,7 +95,7 @@ struct GtkDetailTests {
         ensureAdwInit()
         let menuModel = GMenuRef()
         let menu = PopoverMenu(model: menuModel)
-        #expect(menu.pointer != nil)
+        #expect(gTypeName(of: menu) == "GtkPopoverMenu")
     }
 
     // MARK: - Picture
@@ -103,7 +103,7 @@ struct GtkDetailTests {
     @Test @MainActor func pictureCreation() {
         ensureAdwInit()
         let picture = Picture()
-        #expect(picture.pointer != nil)
+        #expect(gTypeName(of: picture) == "GtkPicture")
     }
 
     @Test @MainActor func pictureCanShrink() {
@@ -127,7 +127,7 @@ struct GtkDetailTests {
     @Test @MainActor func dropDownFromStrings() {
         ensureAdwInit()
         let dd = DropDown(strings: ["One", "Two", "Three"])
-        #expect(dd.pointer != nil)
+        #expect(gTypeName(of: dd) == "GtkDropDown")
         #expect(dd.selected == 0)
     }
 
@@ -181,7 +181,7 @@ struct GtkDetailTests {
     @Test @MainActor func panedCreation() {
         ensureAdwInit()
         let paned = Paned()
-        #expect(paned.pointer != nil)
+        #expect(gTypeName(of: paned) == "GtkPaned")
     }
 
     @Test @MainActor func panedProperties() {
@@ -214,7 +214,7 @@ struct GtkDetailTests {
     @Test @MainActor func expanderCreation() {
         ensureAdwInit()
         let exp = Expander(label: "Details")
-        #expect(exp.pointer != nil)
+        #expect(gTypeName(of: exp) == "GtkExpander")
     }
 
     @Test @MainActor func expanderProperties() {
@@ -243,7 +243,7 @@ struct GtkDetailTests {
     @Test @MainActor func notebookCreation() {
         ensureAdwInit()
         let nb = Notebook()
-        #expect(nb.pointer != nil)
+        #expect(gTypeName(of: nb) == "GtkNotebook")
         #expect(nb.nPages == 0)
     }
 
@@ -295,7 +295,7 @@ struct GtkDetailTests {
     @Test @MainActor func gestureLongPressCreation() {
         ensureAdwInit()
         let gesture = GestureLongPress()
-        #expect(gesture.pointer != nil)
+        #expect(gTypeName(of: gesture) == "GtkGestureLongPress")
     }
 
     @Test @MainActor func gestureLongPressDelayFactor() {
@@ -319,7 +319,7 @@ struct GtkDetailTests {
     @Test @MainActor func gestureDragCreation() {
         ensureAdwInit()
         let gesture = GestureDrag()
-        #expect(gesture.pointer != nil)
+        #expect(gTypeName(of: gesture) == "GtkGestureDrag")
     }
 
     @Test @MainActor func gestureDragSignals() {
@@ -338,7 +338,7 @@ struct GtkDetailTests {
     @Test @MainActor func eventControllerFocusCreation() {
         ensureAdwInit()
         let focus = EventControllerFocus()
-        #expect(focus.pointer != nil)
+        #expect(gTypeName(of: focus) == "GtkEventControllerFocus")
         #expect(!focus.isFocus)
         #expect(!focus.containsFocus)
     }
@@ -357,7 +357,7 @@ struct GtkDetailTests {
     @Test @MainActor func fileDialogCreation() {
         ensureAdwInit()
         let dialog = FileDialog()
-        #expect(dialog.pointer != nil)
+        #expect(gTypeName(of: dialog) == "GtkFileDialog")
     }
 
     @Test @MainActor func fileDialogProperties() {
@@ -378,7 +378,7 @@ struct GtkDetailTests {
     @Test @MainActor func colorDialogCreation() {
         ensureAdwInit()
         let dialog = ColorDialog()
-        #expect(dialog.pointer != nil)
+        #expect(gTypeName(of: dialog) == "GtkColorDialog")
     }
 
     @Test @MainActor func colorDialogProperties() {
@@ -450,7 +450,7 @@ struct GtkDetailTests {
     @Test @MainActor func fontDialogCreation() {
         ensureAdwInit()
         let dialog = FontDialog()
-        #expect(dialog.pointer != nil)
+        #expect(gTypeName(of: dialog) == "GtkFontDialog")
     }
 
     @Test @MainActor func fontDialogProperties() {

@@ -20,7 +20,7 @@ struct SystemTests {
         store.appendPlaceholder()
         let selection = SingleSelection(model: store)
         let filtered = SelectionFilterModel(model: selection)
-        #expect(filtered.pointer != nil)
+        #expect(gTypeName(of: filtered) == "GtkSelectionFilterModel")
         // SingleSelection selects item 0 by default
         #expect(filtered.count == 1)
     }
@@ -33,7 +33,7 @@ struct SystemTests {
         store.appendPlaceholder()
         let selection = MultiSelection(model: store)
         let filtered = SelectionFilterModel(model: selection)
-        #expect(filtered.pointer != nil)
+        #expect(gTypeName(of: filtered) == "GtkSelectionFilterModel")
         // No items selected by default in MultiSelection
         #expect(filtered.count == 0)
     }
@@ -44,7 +44,7 @@ struct SystemTests {
         store.appendPlaceholder()
         let selection = SingleSelection(model: store)
         let filtered = SelectionFilterModel(model: selection)
-        #expect(filtered.listModelPointer != nil)
+        #expect(gTypeName(ofInstance: filtered.listModelPointer) == "GtkSelectionFilterModel")
     }
 
     @Test @MainActor func selectionFilterModelReflectsSelectionChanges() {
@@ -68,7 +68,7 @@ struct SystemTests {
         store.appendPlaceholder()
         let selection = SingleSelection(model: store)
         let filtered = SelectionFilterModel(selectionModel: selection.selectionModelPointer)
-        #expect(filtered.pointer != nil)
+        #expect(gTypeName(of: filtered) == "GtkSelectionFilterModel")
         #expect(filtered.count == 1)
     }
 
@@ -107,7 +107,7 @@ struct SystemTests {
     @Test @MainActor func gestureSwipeCreation() {
         ensureAdwInit()
         let gesture = GestureSwipe()
-        #expect(gesture.pointer != nil)
+        #expect(gTypeName(of: gesture) == "GtkGestureSwipe")
     }
 
     @Test @MainActor func gestureSwipeVelocityBeforeDrag() {
@@ -122,7 +122,7 @@ struct SystemTests {
         let box = Box(orientation: .vertical, spacing: 0)
         let gesture = GestureSwipe()
         box.addController(gesture)
-        #expect(gesture.pointer != nil)
+        #expect(gTypeName(of: gesture) == "GtkGestureSwipe")
     }
 
     @Test @MainActor func gestureSwipeInheritsFromGObjectRef() {
@@ -189,7 +189,8 @@ struct SystemTests {
         let box = Box(orientation: .vertical, spacing: 0)
         // Ensure clipboard is accessible (won't crash)
         let clipboard = box.clipboard
-        #expect(clipboard.pointer != nil)
+        // The concrete class depends on the backend (X11, Wayland, macOS).
+        #expect(g_type_is_a(gTypeOf(clipboard), gdk_clipboard_get_type()) != 0)
         // readTexture is async — just verify the method exists and can be called
         // In test environment, no texture on clipboard is expected
     }
@@ -200,7 +201,7 @@ struct SystemTests {
         ensureAdwInit()
         let label = Label("test")
         let display = label.display
-        #expect(display.pointer != nil)
+        #expect(g_type_is_a(gTypeOf(display), gdk_display_get_type()) != 0)
         #expect(!display.name.isEmpty)
     }
 
@@ -465,7 +466,8 @@ struct SystemTests {
             }
         }
         listBox.invalidateHeaders()
-        // No crash = success, header func was set
+        #expect(headerCalled)
+        #expect(row1.header != nil)
     }
 
     @Test @MainActor func listBoxClearHeaderFunc() {
