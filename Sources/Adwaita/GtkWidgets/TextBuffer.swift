@@ -42,13 +42,18 @@ public final class TextBuffer: GObjectRef {
     }
 
     /// The entire text content of the buffer.
+    ///
+    /// Includes text hidden by an `invisible` tag: hiding is a matter of
+    /// display, not of content.
     public var text: String {
         get {
             var start = GtkTextIter()
             var end = GtkTextIter()
             gtk_text_buffer_get_start_iter(bufferPointer, &start)
             gtk_text_buffer_get_end_iter(bufferPointer, &end)
-            guard let cStr = gtk_text_buffer_get_text(bufferPointer, &start, &end, 0) else {
+            // Hidden text included: an `invisible` tag hides text on screen, not
+            // from the buffer's content.
+            guard let cStr = gtk_text_buffer_get_text(bufferPointer, &start, &end, 1) else {
                 return ""
             }
             let result = String(cString: cStr)
@@ -82,13 +87,18 @@ public final class TextBuffer: GObjectRef {
     }
 
     /// The currently selected text, or an empty string if no selection.
+    ///
+    /// Includes text hidden by an `invisible` tag: hiding is a matter of
+    /// display, not of content.
     public var selectedText: String {
         var start = GtkTextIter()
         var end = GtkTextIter()
         guard gtk_text_buffer_get_selection_bounds(bufferPointer, &start, &end) != 0 else {
             return ""
         }
-        guard let cStr = gtk_text_buffer_get_text(bufferPointer, &start, &end, 0) else {
+        // Hidden text included: an `invisible` tag hides text on screen, not
+        // from the buffer's content.
+        guard let cStr = gtk_text_buffer_get_text(bufferPointer, &start, &end, 1) else {
             return ""
         }
         let result = String(cString: cStr)
@@ -270,12 +280,17 @@ public final class TextBuffer: GObjectRef {
     }
 
     /// Returns the text in the given character offset range.
+    ///
+    /// Includes text hidden by an `invisible` tag: hiding is a matter of
+    /// display, not of content.
     public func text(in range: Range<Int>) -> String {
         var start = GtkTextIter()
         var end = GtkTextIter()
         gtk_text_buffer_get_iter_at_offset(bufferPointer, &start, Int32(range.lowerBound))
         gtk_text_buffer_get_iter_at_offset(bufferPointer, &end, Int32(range.upperBound))
-        guard let cStr = gtk_text_buffer_get_text(bufferPointer, &start, &end, 0) else {
+        // Hidden text included: an `invisible` tag hides text on screen, not
+        // from the buffer's content.
+        guard let cStr = gtk_text_buffer_get_text(bufferPointer, &start, &end, 1) else {
             return ""
         }
         let result = String(cString: cStr)
