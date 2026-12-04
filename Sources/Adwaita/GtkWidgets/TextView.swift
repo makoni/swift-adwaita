@@ -24,6 +24,9 @@ public final class TextView: Widget {
     }
 
     /// The text content of the text view.
+    ///
+    /// Includes text hidden by an `invisible` tag: hiding is a matter of
+    /// display, not of content.
     public var text: String {
         get {
             let buffer = gtk_text_view_get_buffer(castedPointer())
@@ -31,7 +34,9 @@ public final class TextView: Widget {
             var end = GtkTextIter()
             gtk_text_buffer_get_start_iter(buffer, &start)
             gtk_text_buffer_get_end_iter(buffer, &end)
-            guard let cStr = gtk_text_buffer_get_text(buffer, &start, &end, 0) else {
+            // Hidden text included: an `invisible` tag hides text on screen, not
+            // from the buffer's content.
+            guard let cStr = gtk_text_buffer_get_text(buffer, &start, &end, 1) else {
                 return ""
             }
             let result = String(cString: cStr)

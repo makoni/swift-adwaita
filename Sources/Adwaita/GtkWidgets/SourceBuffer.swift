@@ -35,13 +35,18 @@ public final class SourceBuffer: GObjectRef {
     }
 
     /// The entire text content of the buffer.
+    ///
+    /// Includes text hidden by an `invisible` tag: hiding is a matter of
+    /// display, not of content.
     public var text: String {
         get {
             var start = GtkTextIter()
             var end = GtkTextIter()
             gtk_text_buffer_get_start_iter(textBufferPointer, &start)
             gtk_text_buffer_get_end_iter(textBufferPointer, &end)
-            guard let cStr = gtk_text_buffer_get_text(textBufferPointer, &start, &end, 0) else {
+            // Hidden text included: an `invisible` tag hides text on screen, not
+            // from the buffer's content.
+            guard let cStr = gtk_text_buffer_get_text(textBufferPointer, &start, &end, 1) else {
                 return ""
             }
             let result = String(cString: cStr)

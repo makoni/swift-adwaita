@@ -262,6 +262,63 @@ struct TextBufferTagTests {
         #expect(abs(tag.scale - 1.2) < 0.01)
         #expect(abs(tag.sizePoints - 16.0) < 0.01)
     }
+
+    // MARK: - Hidden (invisible-tagged) text
+
+    // An `invisible` tag hides text on screen only: everything that reads
+    // the buffer's content must still see it. Reading it without the hidden
+    // text made an app that folds sections save the note without them.
+
+    @Test @MainActor func textBufferTextIncludesHiddenText() {
+        ensureAdwInit()
+        let buffer = TextBuffer()
+        buffer.text = "Visible. Hidden. Visible."
+        hide(9 ..< 17, in: buffer)
+        #expect(buffer.text == "Visible. Hidden. Visible.")
+    }
+
+    @Test @MainActor func textBufferTextInRangeIncludesHiddenText() {
+        ensureAdwInit()
+        let buffer = TextBuffer()
+        buffer.text = "Visible. Hidden. Visible."
+        hide(9 ..< 17, in: buffer)
+        #expect(buffer.text(in: 0 ..< 16) == "Visible. Hidden.")
+    }
+
+    @Test @MainActor func textBufferSelectedTextIncludesHiddenText() {
+        ensureAdwInit()
+        let buffer = TextBuffer()
+        buffer.text = "Visible. Hidden. Visible."
+        hide(9 ..< 17, in: buffer)
+        buffer.selectAll()
+        #expect(buffer.selectedText == "Visible. Hidden. Visible.")
+    }
+
+    @Test @MainActor func sourceBufferTextIncludesHiddenText() {
+        ensureAdwInit()
+        let buffer = SourceBuffer()
+        buffer.text = "# Title\n\nBody\n"
+        hide(7 ..< 13, in: TextBuffer(borrowing: buffer.pointer))
+        #expect(buffer.text == "# Title\n\nBody\n")
+    }
+
+    @Test @MainActor func textViewTextIncludesHiddenText() {
+        ensureAdwInit()
+        let view = TextView()
+        view.text = "Visible. Hidden. Visible."
+        let buffer = TextBuffer(borrowing: UnsafeMutableRawPointer(gtk_text_view_get_buffer(view.castedPointer())))
+        hide(9 ..< 17, in: buffer)
+        #expect(view.text == "Visible. Hidden. Visible.")
+    }
+}
+
+/// Hides `range` of `buffer` with an `invisible` tag, as a folding editor does.
+@MainActor
+private func hide(_ range: Range<Int>, in buffer: TextBuffer) {
+    let tag = buffer.createTag(name: nil)
+    var invisible = GValueRef(true)
+    tag.setProperty("invisible", value: &invisible)
+    buffer.applyTag(tag, in: range)
 }
 #endif
 #endif
