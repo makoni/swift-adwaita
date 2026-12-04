@@ -12,15 +12,16 @@ import GObjectSupport
 ///
 /// ```swift
 /// let fileMenu = GMenuRef()
-/// fileMenu.append(label: "New", action: "app.new")
-/// fileMenu.append(label: "Quit", action: "app.quit")
+/// fileMenu.append("New", action: "app.new")
+/// fileMenu.append("Quit", action: "app.quit")
 ///
 /// let editMenu = GMenuRef()
-/// editMenu.append(label: "Undo", action: "app.undo")
+/// editMenu.append("Undo", action: "app.undo")
 ///
+/// // Top-level items must be submenus: GTK does not show any other kind.
 /// let menuBar = GMenuRef()
-/// menuBar.appendSubmenu(label: "File", submenu: fileMenu)
-/// menuBar.appendSubmenu(label: "Edit", submenu: editMenu)
+/// menuBar.appendSubmenu("File", submenu: fileMenu)
+/// menuBar.appendSubmenu("Edit", submenu: editMenu)
 ///
 /// let bar = PopoverMenuBar(model: menuBar)
 /// vbox.prepend(bar)

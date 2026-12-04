@@ -53,9 +53,25 @@ public final class ListBox: Widget, Container {
 
     /// Removes a row from the list.
     ///
-    /// - Parameter child: The row widget to remove.
+    /// - Parameter child: The row to remove, or the widget that was appended,
+    ///   prepended or inserted: GTK wraps such a widget in a `GtkListBoxRow`,
+    ///   and that row is what gets removed.
     public func remove(_ child: Widget) {
-        gtk_list_box_remove(opaquePointer, child.widgetPointer)
+        let listBox = UnsafeMutableRawPointer(opaquePointer)
+        var row = child.widgetPointer
+        // gtk_list_box_remove only accepts the list box's own children, the
+        // rows; given the widget inside one, it warns and removes nothing.
+        if let parent = gtk_widget_get_parent(row),
+            UnsafeMutableRawPointer(parent) != listBox,
+            g_type_check_instance_is_a(
+                UnsafeMutableRawPointer(parent).assumingMemoryBound(to: GTypeInstance.self),
+                gtk_list_box_row_get_type()
+            ) != 0,
+            gtk_widget_get_parent(parent).map({ UnsafeMutableRawPointer($0) }) == listBox
+        {
+            row = parent
+        }
+        gtk_list_box_remove(opaquePointer, row)
     }
 
     /// Inserts a child widget as a row at the given position.

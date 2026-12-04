@@ -45,6 +45,11 @@ public final class TextBuffer: GObjectRef {
     ///
     /// Includes text hidden by an `invisible` tag: hiding is a matter of
     /// display, not of content.
+    ///
+    /// Setting it replaces the whole content as one irreversible change: GTK
+    /// clears the undo history and refuses it between ``beginUserAction()``
+    /// and ``endUserAction()``. For an edit the user can undo, use
+    /// ``insertAtCursor(_:)`` or ``insert(_:at:)``.
     public var text: String {
         get {
             var start = GtkTextIter()

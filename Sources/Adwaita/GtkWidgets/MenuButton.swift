@@ -12,8 +12,8 @@ import GObjectSupport
 /// ```swift
 /// // Hamburger-style primary menu
 /// let menu = GMenuRef()
-/// menu.append(label: "About", action: "app.about")
-/// menu.append(label: "Quit", action: "app.quit")
+/// menu.append("About", action: "app.about")
+/// menu.append("Quit", action: "app.quit")
 ///
 /// let menuButton = MenuButton()
 /// menuButton.primary = true

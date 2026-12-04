@@ -54,11 +54,36 @@ struct LayoutAndMenuTests {
         let menu = GMenuRef()
         menu.append("Copy", action: "app.copy")
 
-        let row = ListBoxRow()
-        let popoverMenu = PopoverMenu(model: menu)
+        var popoverSlot: WeakPointerSlot?
+        let warnings = recordingGLibWarnings {
+            let row = ListBoxRow()
+            let popoverMenu = PopoverMenu(model: menu)
+            popoverSlot = WeakPointerSlot(watching: popoverMenu.gobjectPointer)
 
-        #expect(popoverMenu.present(from: row, x: 4, y: 4) == false)
-        #expect(popoverMenu.parent?.widgetPointer == row.widgetPointer)
+            #expect(popoverMenu.present(from: row, x: 4, y: 4) == false)
+            #expect(popoverMenu.parent?.isSame(as: row) == true)
+            // Presenting again from the same row keeps it attached.
+            _ = popoverMenu.present(from: row)
+            #expect(popoverMenu.parent?.isSame(as: row) == true)
+        }
+        // The row goes first: it detaches the popover, instead of being
+        // finalized with the popover still attached, and the popover goes too.
+        #expect(warnings.isEmpty, "\(warnings)")
+        #expect(popoverSlot?.isCleared == true)
+    }
+
+    @Test @MainActor func popoverDetachedWhenItsParentIsDestroyed() {
+        ensureAdwInit()
+        var popoverSlot: WeakPointerSlot?
+        let warnings = recordingGLibWarnings {
+            let label = Label("Anchor")
+            let popover = Popover()
+            popoverSlot = WeakPointerSlot(watching: popover.gobjectPointer)
+            #expect(popover.present(from: label, x: 1, y: 1) == false)
+            #expect(popover.parent?.isSame(as: label) == true)
+        }
+        #expect(warnings.isEmpty, "\(warnings)")
+        #expect(popoverSlot?.isCleared == true)
     }
 
     @Test @MainActor func gmenuAppendSubmenu() {

@@ -76,12 +76,22 @@ struct NavigationMiscTests {
 
     @Test @MainActor func popoverMenuBarCreation() {
         ensureAdwInit()
+        // A menu bar's top-level items are submenus; GTK warns about any
+        // other kind of item there.
+        let file = GMenuRef()
+        file.append("Open", action: "app.open")
+        file.append("Quit", action: "app.quit")
+        let edit = GMenuRef()
+        edit.append("Undo", action: "app.undo")
         let menu = GMenuRef()
-        menu.append("Open", action: "app.open")
-        menu.append("Quit", action: "app.quit")
-        let bar = PopoverMenuBar(model: menu)
-        // No crash = success
-        _ = bar.widgetPointer
+        menu.appendSubmenu("File", submenu: file)
+        menu.appendSubmenu("Edit", submenu: edit)
+        var bar: PopoverMenuBar?
+        let warnings = recordingGLibWarnings {
+            bar = PopoverMenuBar(model: menu)
+        }
+        #expect(bar?.children().count == 2, "one menu bar item per submenu")
+        #expect(warnings.isEmpty, "\(warnings)")
     }
 
     // MARK: - Fixed
@@ -109,9 +119,16 @@ struct NavigationMiscTests {
         ensureAdwInit()
         let buf = TextBuffer()
         #expect(buf.enableUndo == true)  // enabled by default
-        buf.beginUserAction()
-        buf.text = "Hello"
-        buf.endUserAction()
+        // Edits, not `text =`: setting the text is irreversible in GTK, which
+        // also refuses it inside a user action. The user action groups the
+        // two inserts into one undo step.
+        let warnings = recordingGLibWarnings {
+            buf.beginUserAction()
+            buf.insertAtCursor("Hel")
+            buf.insertAtCursor("lo")
+            buf.endUserAction()
+        }
+        #expect(warnings.isEmpty, "\(warnings)")
         #expect(buf.canUndo == true)
         buf.undo()
         #expect(buf.text == "")

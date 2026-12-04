@@ -11,9 +11,9 @@ import GObjectSupport
 ///
 /// ```swift
 /// let menu = GMenuRef()
-/// menu.append(label: "Cut", action: "app.cut")
-/// menu.append(label: "Copy", action: "app.copy")
-/// menu.append(label: "Paste", action: "app.paste")
+/// menu.append("Cut", action: "app.cut")
+/// menu.append("Copy", action: "app.copy")
+/// menu.append("Paste", action: "app.paste")
 ///
 /// let popoverMenu = PopoverMenu(model: menu)
 ///
@@ -74,8 +74,10 @@ public final class PopoverMenu: Widget {
     }
 
     /// Sets the widget this popover menu points to.
+    ///
+    /// The popover menu is detached again when `parent` is destroyed.
     public func setParent(_ parent: Widget) {
-        gtk_widget_set_parent(widgetPointer, parent.widgetPointer)
+        attachPopover(self, to: parent)
     }
 
     /// Removes this popover menu from its parent widget.
@@ -92,6 +94,9 @@ public final class PopoverMenu: Widget {
     /// Attaches the popover menu to a widget and presents it if the widget is
     /// already in a live widget tree.
     ///
+    /// The popover menu stays attached until it is presented from another widget
+    /// or `parent` is destroyed, which detaches it.
+    ///
     /// - Parameters:
     ///   - parent: The widget the popover menu should be anchored to.
     ///   - x: Optional x coordinate of the pointing rectangle in the parent's coordinates.
@@ -107,12 +112,7 @@ public final class PopoverMenu: Widget {
         width: Int = 1,
         height: Int = 1
     ) -> Bool {
-        if self.parent !== parent {
-            if self.parent != nil {
-                gtk_widget_unparent(widgetPointer)
-            }
-            gtk_widget_set_parent(widgetPointer, parent.widgetPointer)
-        }
+        attachPopover(self, to: parent)
         if let x, let y {
             setPointingTo(x: x, y: y, width: width, height: height)
         }

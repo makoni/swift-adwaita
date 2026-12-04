@@ -70,6 +70,9 @@ public final class Popover: Widget {
     /// Attaches the popover to a widget and presents it if the widget is already
     /// in a live widget tree.
     ///
+    /// The popover stays attached until it is presented from another widget
+    /// or `parent` is destroyed, which detaches it.
+    ///
     /// - Parameters:
     ///   - parent: The widget the popover should be anchored to.
     ///   - x: Optional x coordinate of the pointing rectangle in the parent's coordinates.
@@ -85,12 +88,7 @@ public final class Popover: Widget {
         width: Int = 1,
         height: Int = 1
     ) -> Bool {
-        if self.parent !== parent {
-            if self.parent != nil {
-                gtk_widget_unparent(widgetPointer)
-            }
-            gtk_widget_set_parent(widgetPointer, parent.widgetPointer)
-        }
+        attachPopover(self, to: parent)
         if let x, let y {
             var rect = GdkRectangle(x: Int32(x), y: Int32(y), width: Int32(width), height: Int32(height))
             gtk_popover_set_pointing_to(castedPointer(), &rect)
