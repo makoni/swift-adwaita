@@ -20,7 +20,7 @@ struct TreeModelTests {
         let treeModel = TreeListModel(root: rootStore) { _ in
             nil
         }
-        #expect(treeModel.listModelPointer != nil)
+        #expect(gTypeName(ofInstance: treeModel.listModelPointer) == "GtkTreeListModel")
     }
 
     @Test @MainActor func treeListModelAutoexpand() {
@@ -64,7 +64,7 @@ struct TreeModelTests {
             childStore.appendPlaceholder()
             return childStore
         }
-        #expect(treeModel.listModelPointer != nil)
+        #expect(gTypeName(ofInstance: treeModel.listModelPointer) == "GtkTreeListModel")
     }
 
     @Test @MainActor func treeListModelRowAccess() {
@@ -93,7 +93,7 @@ struct TreeModelTests {
         }
 
         let selection = SingleSelection(listModel: treeModel.listModelPointer)
-        #expect(selection.selectionModelPointer != nil)
+        #expect(gTypeName(ofInstance: selection.selectionModelPointer) == "GtkSingleSelection")
     }
 
     // MARK: - TreeExpander Tests
@@ -101,7 +101,7 @@ struct TreeModelTests {
     @Test @MainActor func treeExpanderCreation() {
         ensureAdwInit()
         let expander = TreeExpander()
-        #expect(expander.pointer != nil)
+        #expect(gTypeName(of: expander) == "GtkTreeExpander")
     }
 
     @Test @MainActor func treeExpanderChild() {
@@ -169,7 +169,7 @@ struct TreeModelTests {
         let factory = SignalListItemFactory()
         let selection = NoSelection(model: store)
         let gridView = GridView(model: selection, factory: factory)
-        #expect(gridView.pointer != nil)
+        #expect(gTypeName(of: gridView) == "GtkGridView")
     }
 
     @Test @MainActor func gridViewMinColumns() {
@@ -213,7 +213,7 @@ struct TreeModelTests {
         let factory = SignalListItemFactory()
         let selection = SingleSelection(model: store)
         let gridView = GridView(model: selection, factory: factory)
-        #expect(gridView.pointer != nil)
+        #expect(gTypeName(of: gridView) == "GtkGridView")
         #expect(selection.selected == 0)
     }
 
@@ -225,7 +225,7 @@ struct TreeModelTests {
         let factory = SignalListItemFactory()
         let selection = MultiSelection(model: store)
         let gridView = GridView(model: selection, factory: factory)
-        #expect(gridView.pointer != nil)
+        #expect(gTypeName(of: gridView) == "GtkGridView")
     }
 
     @Test @MainActor func gridViewInheritsFromWidget() {
@@ -245,7 +245,7 @@ struct TreeModelTests {
         let mapped = MapListModel(model: store) { _ in
             GObjectRef(raw: cadw_object_new(cadw_type_object())!)
         }
-        #expect(mapped.pointer != nil)
+        #expect(gTypeName(of: mapped) == "GtkMapListModel")
         #expect(mapped.count == 3)
     }
 
@@ -265,7 +265,7 @@ struct TreeModelTests {
         let mapped = MapListModel(model: store) { _ in
             GObjectRef(raw: cadw_object_new(cadw_type_object())!)
         }
-        #expect(mapped.listModelPointer != nil)
+        #expect(gTypeName(ofInstance: mapped.listModelPointer) == "GtkMapListModel")
     }
 
     @Test @MainActor func mapListModelFromListModelPointer() {
@@ -302,7 +302,7 @@ struct TreeModelTests {
             GObjectRef(raw: cadw_object_new(cadw_type_object())!)
         }
         let selection = NoSelection(listModel: mapped.listModelPointer)
-        #expect(selection.pointer != nil)
+        #expect(gTypeName(of: selection) == "GtkNoSelection")
     }
 
     @Test @MainActor func mapListModelInheritsFromGObjectRef() {
@@ -315,7 +315,7 @@ struct TreeModelTests {
         ensureAdwInit()
         let store = ListStore()
         let flattened = FlattenListModel(model: store)
-        #expect(flattened.pointer != nil)
+        #expect(gTypeName(of: flattened) == "GtkFlattenListModel")
     }
 
     @Test @MainActor func flattenListModelEmptyStore() {
@@ -329,14 +329,14 @@ struct TreeModelTests {
         ensureAdwInit()
         let store = ListStore()
         let flattened = FlattenListModel(model: store)
-        #expect(flattened.listModelPointer != nil)
+        #expect(gTypeName(ofInstance: flattened.listModelPointer) == "GtkFlattenListModel")
     }
 
     @Test @MainActor func flattenListModelFromOpaquePointer() {
         ensureAdwInit()
         let store = ListStore()
         let flattened = FlattenListModel(listModel: store.listModelPointer)
-        #expect(flattened.pointer != nil)
+        #expect(gTypeName(of: flattened) == "GtkFlattenListModel")
         #expect(flattened.count == 0)
     }
 
@@ -345,7 +345,7 @@ struct TreeModelTests {
         let store = ListStore()
         let flattened = FlattenListModel(model: store)
         let selection = NoSelection(listModel: flattened.listModelPointer)
-        #expect(selection.pointer != nil)
+        #expect(gTypeName(of: selection) == "GtkNoSelection")
     }
 
     @Test @MainActor func flattenListModelInheritsFromGObjectRef() {

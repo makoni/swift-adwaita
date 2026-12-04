@@ -16,7 +16,7 @@ final class GtkWidgetXCTests: XCTestCase {
         menu.append("Quit", action: "app.quit")
         menu.append("About", action: "app.about")
         // Should not crash
-        XCTAssertNotNil(menu.pointer)
+        XCTAssertEqual(gTypeName(of: menu), "GMenu")
     }
 
     @MainActor func test_gmenuSectionAndSubmenu() {
@@ -30,7 +30,7 @@ final class GtkWidgetXCTests: XCTestCase {
         let submenu = GMenuRef()
         submenu.append("Zoom In", action: "app.zoom-in")
         menu.appendSubmenu("View", submenu: submenu)
-        XCTAssertNotNil(menu.pointer)
+        XCTAssertEqual(gTypeName(of: menu), "GMenu")
     }
 
     @MainActor func test_gmenuItemWithIcon() {
@@ -38,7 +38,7 @@ final class GtkWidgetXCTests: XCTestCase {
         let item = GMenuItemRef(label: "Open", action: "app.open")
         item.setIconName("document-open-symbolic")
         item.setLabel("Open File")
-        XCTAssertNotNil(item.pointer)
+        XCTAssertEqual(gTypeName(of: item), "GMenuItem")
     }
 
     @MainActor func test_simpleActionCreation() {
@@ -62,7 +62,7 @@ final class GtkWidgetXCTests: XCTestCase {
         menu.append("Item 1", action: "app.item1")
         let btn = MenuButton()
         btn.setMenuModel(menu)
-        XCTAssertNotNil(btn.pointer)
+        XCTAssertEqual(gTypeName(of: btn), "GtkMenuButton")
     }
 
     // MARK: - New GTK Widget Tests
@@ -87,7 +87,7 @@ final class GtkWidgetXCTests: XCTestCase {
         XCTAssertTrue(pb.pulseStep == 0.1)
         pb.pulse()
         // Should not crash
-        XCTAssertNotNil(pb.pointer)
+        XCTAssertEqual(gTypeName(of: pb), "GtkProgressBar")
     }
 
     @MainActor func test_scaleProperties() {
@@ -187,7 +187,7 @@ final class GtkWidgetXCTests: XCTestCase {
     @MainActor func test_gestureClickCreation() {
         ensureAdwInit()
         let gesture = GestureClick()
-        XCTAssertNotNil(gesture.pointer)
+        XCTAssertEqual(gTypeName(of: gesture), "GtkGestureClick")
     }
 
     @MainActor func test_gestureClickSignalConnection() {
@@ -212,7 +212,7 @@ final class GtkWidgetXCTests: XCTestCase {
     @MainActor func test_eventControllerKeyCreation() {
         ensureAdwInit()
         let controller = EventControllerKey()
-        XCTAssertNotNil(controller.pointer)
+        XCTAssertEqual(gTypeName(of: controller), "GtkEventControllerKey")
     }
 
     @MainActor func test_eventControllerKeySignalConnection() {
@@ -235,7 +235,7 @@ final class GtkWidgetXCTests: XCTestCase {
     @MainActor func test_eventControllerMotionCreation() {
         ensureAdwInit()
         let controller = EventControllerMotion()
-        XCTAssertNotNil(controller.pointer)
+        XCTAssertEqual(gTypeName(of: controller), "GtkEventControllerMotion")
     }
 
     @MainActor func test_eventControllerMotionSignalConnection() {
@@ -260,13 +260,13 @@ final class GtkWidgetXCTests: XCTestCase {
     @MainActor func test_eventControllerScrollCreation() {
         ensureAdwInit()
         let controller = EventControllerScroll()
-        XCTAssertNotNil(controller.pointer)
+        XCTAssertEqual(gTypeName(of: controller), "GtkEventControllerScroll")
     }
 
     @MainActor func test_eventControllerScrollWithFlags() {
         ensureAdwInit()
         let controller = EventControllerScroll(flags: GTK_EVENT_CONTROLLER_SCROLL_VERTICAL)
-        XCTAssertNotNil(controller.pointer)
+        XCTAssertEqual(gTypeName(of: controller), "GtkEventControllerScroll")
     }
 
     @MainActor func test_eventControllerScrollSignalConnection() {
@@ -342,8 +342,8 @@ final class GtkWidgetXCTests: XCTestCase {
         var clicked = false
         let btn = Button(label: "Click", onClicked: { clicked = true })
         XCTAssertTrue(btn.label == "Click")
-        // The handler is connected; we cannot easily trigger it without a main loop,
-        // but we verify the button was created with the correct label.
+        btn.emitClicked()
+        XCTAssertTrue(clicked)
     }
 
     @MainActor func test_buttonConvenienceInitWithIcon() {

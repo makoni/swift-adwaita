@@ -7,7 +7,7 @@ import GObjectSupport
 
 /// An Adwaita application window with adaptive layout support.
 ///
-/// Wraps `AdwWindow`. Extends ``GtkWindow`` with Adwaita features such
+/// Wraps `AdwWindow`. Extends ``GtkWindow-class`` with Adwaita features such
 /// as adaptive breakpoints and dialog management. Set the ``content``
 /// property to your top-level layout (typically a ``ToolbarView`` with
 /// a ``HeaderBar``).

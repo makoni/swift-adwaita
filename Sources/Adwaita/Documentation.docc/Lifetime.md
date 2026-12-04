@@ -49,13 +49,13 @@ You can still keep Swift references around, but you do not need to.
 
 ## Closing a window is a request; destroying it is not
 
-``GtkWindow/close()`` asks GTK to close the window. A `close-request` handler
+``GtkWindow-class/close()`` asks GTK to close the window. A `close-request` handler
 can veto it, it completes asynchronously, and on a window that was never
 presented it does nothing at all. That is the right behaviour for anything the
 user initiates — a Cancel button, a keyboard shortcut — because handlers that
 prompt to save unsaved work still get their say.
 
-``GtkWindow/destroy()`` tears the window down instead, with no veto and no
+``GtkWindow-class/destroy()`` tears the window down instead, with no veto and no
 wait:
 
 ```swift
@@ -129,7 +129,7 @@ a capture list — are strong captures too.
 
 Handlers connected to long-lived objects such as ``StyleManager/default`` live
 as long as those objects do. Capture widgets weakly there as well, or
-disconnect the returned ``SignalConnection`` when the widget is destroyed.
+disconnect the returned `SignalConnection` when the widget is destroyed.
 
 Avoid hidden global registries or "keep alive everything forever" patterns.
 They make ownership bugs harder to see and can leak windows, dialogs, or
@@ -143,8 +143,8 @@ controllers.
   destroyed
 - a window's widgets are never freed after it closes: a handler strongly
   captures its own widget or an ancestor — switch that capture to `[weak …]`
-- ``GtkWindow/close()`` appears to do nothing: the window was never presented,
-  or a `close-request` handler vetoed it. ``GtkWindow/destroy()`` is
+- ``GtkWindow-class/close()`` appears to do nothing: the window was never presented,
+  or a `close-request` handler vetoed it. ``GtkWindow-class/destroy()`` is
   unconditional
 - a window that is never freed after its wrapper is dropped: it was released
   without being destroyed, so it is still alive in GTK's toplevel list —

@@ -79,7 +79,7 @@ final class ConvenienceXCTests: XCTestCase {
     @MainActor func test_buttonWithIconName() {
         ensureAdwInit()
         let btn = Button(icon: .goNext)
-        XCTAssertTrue(btn is Widget)
+        XCTAssertEqual(btn.iconName, IconName.goNext.name)
     }
 
     // MARK: - Fluent Setter Tests

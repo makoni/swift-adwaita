@@ -86,8 +86,9 @@ final class TypeHierarchyXCTests: XCTestCase {
 
     @MainActor func test_adwInitFunctionExists() {
         ensureAdwInit()
-        let fn = adw_init
-        XCTAssertNotNil(fn)
+        // A function reference is never nil; what matters is that calling
+        // it took effect.
+        XCTAssertTrue(adw_is_initialized() != 0)
     }
 
     // MARK: - Generated Wrapper Coverage

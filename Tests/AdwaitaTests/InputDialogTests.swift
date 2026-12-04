@@ -33,7 +33,7 @@ struct InputDialogTests {
     @Test @MainActor func dragSourceCreation() {
         ensureAdwInit()
         let source = DragSource()
-        #expect(source.pointer != nil)
+        #expect(gTypeName(of: source) == "GtkDragSource")
     }
 
     @Test @MainActor func dragSourceActions() {
@@ -80,7 +80,7 @@ struct InputDialogTests {
     @Test @MainActor func dropTargetCreation() {
         ensureAdwInit()
         let target = DropTarget.forText()
-        #expect(target.pointer != nil)
+        #expect(gTypeName(of: target) == "GtkDropTarget")
     }
 
     @Test @MainActor func dropTargetProperties() {
@@ -126,7 +126,7 @@ struct InputDialogTests {
     @Test @MainActor func frameCreation() {
         ensureAdwInit()
         let frame = Frame(label: "Test")
-        #expect(frame.pointer != nil)
+        #expect(gTypeName(of: frame) == "GtkFrame")
         #expect(frame.label == "Test")
     }
 
@@ -151,7 +151,7 @@ struct InputDialogTests {
     @Test @MainActor func centerBoxCreation() {
         ensureAdwInit()
         let cb = CenterBox()
-        #expect(cb.pointer != nil)
+        #expect(gTypeName(of: cb) == "GtkCenterBox")
     }
 
     @Test @MainActor func centerBoxChildren() {
@@ -173,7 +173,7 @@ struct InputDialogTests {
     @Test @MainActor func colorDialogButtonCreation() {
         ensureAdwInit()
         let btn = ColorDialogButton()
-        #expect(btn.pointer != nil)
+        #expect(gTypeName(of: btn) == "GtkColorDialogButton")
     }
 
     @Test @MainActor func colorDialogButtonRGBA() {
@@ -191,7 +191,7 @@ struct InputDialogTests {
     @Test @MainActor func fontDialogButtonCreation() {
         ensureAdwInit()
         let btn = FontDialogButton()
-        #expect(btn.pointer != nil)
+        #expect(gTypeName(of: btn) == "GtkFontDialogButton")
     }
 
     // MARK: - Per-side margins

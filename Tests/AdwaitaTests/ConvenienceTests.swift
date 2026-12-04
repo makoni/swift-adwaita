@@ -80,7 +80,7 @@ struct ConvenienceTests {
     @Test @MainActor func buttonWithIconName() {
         ensureAdwInit()
         let btn = Button(icon: .goNext)
-        #expect(btn is Widget)
+        #expect(btn.iconName == IconName.goNext.name)
     }
 
     // MARK: - Fluent Setter Tests

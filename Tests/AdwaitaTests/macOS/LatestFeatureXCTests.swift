@@ -80,7 +80,7 @@ final class LatestFeatureXCTests: XCTestCase {
         let revealer = Revealer()
         // Just verify it connects without crashing
         let conn = revealer.onChildRevealed {}
-        XCTAssertTrue(conn is SignalConnection)
+        XCTAssertTrue(conn.isConnected)
     }
 
     // MARK: - Expander Signal Tests
@@ -89,7 +89,7 @@ final class LatestFeatureXCTests: XCTestCase {
         ensureAdwInit()
         let expander = Expander(label: "Details")
         let conn = expander.onExpanded {}
-        XCTAssertTrue(conn is SignalConnection)
+        XCTAssertTrue(conn.isConnected)
     }
 
     // MARK: - Popover Signal Tests
@@ -98,7 +98,7 @@ final class LatestFeatureXCTests: XCTestCase {
         ensureAdwInit()
         let popover = Popover()
         let conn = popover.onVisibilityChanged {}
-        XCTAssertTrue(conn is SignalConnection)
+        XCTAssertTrue(conn.isConnected)
     }
 
     // MARK: - Gesture Convenience Tests
@@ -108,7 +108,7 @@ final class LatestFeatureXCTests: XCTestCase {
         var clicked = false
         let label = Label("Click me")
         let conn = label.onClick { clicked = true }
-        XCTAssertTrue(conn is SignalConnection)
+        XCTAssertTrue(conn.isConnected)
         XCTAssertFalse(clicked)
     }
 
@@ -118,21 +118,21 @@ final class LatestFeatureXCTests: XCTestCase {
         let conn = label.onClick { nPress, x, y in
             _ = (nPress, x, y)
         }
-        XCTAssertTrue(conn is SignalConnection)
+        XCTAssertTrue(conn.isConnected)
     }
 
     @MainActor func test_widgetOnLongPress() {
         ensureAdwInit()
         let label = Label("Hold me")
         let conn = label.onLongPress { x, y in _ = (x, y) }
-        XCTAssertTrue(conn is SignalConnection)
+        XCTAssertTrue(conn.isConnected)
     }
 
     @MainActor func test_widgetOnSwipe() {
         ensureAdwInit()
         let label = Label("Swipe me")
         let conn = label.onSwipe { vx, vy in _ = (vx, vy) }
-        XCTAssertTrue(conn is SignalConnection)
+        XCTAssertTrue(conn.isConnected)
     }
 
     // MARK: - findChild Tests
@@ -243,14 +243,16 @@ final class LatestFeatureXCTests: XCTestCase {
     @MainActor func test_textTagMonospacePreset() {
         ensureAdwInit()
         let tag = TextTag.monospace()
-        // Just verify it doesn't crash — family is write-only
-        XCTAssertTrue(tag is TextTag)
+        // `family` has no getter on the wrapper; read the GObject property.
+        XCTAssertEqual(stringProperty(tag, "family"), "monospace")
+        XCTAssertEqual(stringProperty(tag, "name"), "monospace")
     }
 
     @MainActor func test_textTagColoredPreset() {
         ensureAdwInit()
         let tag = TextTag.colored("red", name: "error")
-        XCTAssertTrue(tag is TextTag)
+        XCTAssertTrue(boolProperty(tag, "foreground-set"))
+        XCTAssertEqual(stringProperty(tag, "name"), "error")
     }
 
     // MARK: - Stack Signal Tests
@@ -259,7 +261,7 @@ final class LatestFeatureXCTests: XCTestCase {
         ensureAdwInit()
         let stack = Stack()
         let conn = stack.onVisibleChildChanged {}
-        XCTAssertTrue(conn is SignalConnection)
+        XCTAssertTrue(conn.isConnected)
     }
 
     // MARK: - Entry Selection Tests
@@ -295,7 +297,7 @@ final class LatestFeatureXCTests: XCTestCase {
         ensureAdwInit()
         let paned = Paned()
         let conn = paned.onPositionChanged {}
-        XCTAssertTrue(conn is SignalConnection)
+        XCTAssertTrue(conn.isConnected)
     }
 
     // MARK: - Notebook Fluent Tests

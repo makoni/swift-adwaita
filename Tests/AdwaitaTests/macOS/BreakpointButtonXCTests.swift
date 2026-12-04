@@ -115,7 +115,7 @@ final class BreakpointButtonXCTests: XCTestCase {
         let bp = Breakpoint.minWidth(600)
         var applied = false
         let conn = bp.onApply { applied = true }
-        XCTAssertTrue(conn is SignalConnection)
+        XCTAssertTrue(conn.isConnected)
         conn.disconnect()
         _ = applied
     }
@@ -125,7 +125,7 @@ final class BreakpointButtonXCTests: XCTestCase {
         let bp = Breakpoint.maxWidth(800)
         var unapplied = false
         let conn = bp.onUnapply { unapplied = true }
-        XCTAssertTrue(conn is SignalConnection)
+        XCTAssertTrue(conn.isConnected)
         conn.disconnect()
         _ = unapplied
     }
@@ -200,7 +200,7 @@ final class BreakpointButtonXCTests: XCTestCase {
         let btn = SplitButton()
         var clicked = false
         let conn = btn.onClicked { clicked = true }
-        XCTAssertTrue(conn is SignalConnection)
+        XCTAssertTrue(conn.isConnected)
         conn.disconnect()
         _ = clicked
     }

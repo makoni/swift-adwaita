@@ -25,6 +25,15 @@ public final class SignalConnection: @unchecked Sendable {
         self.source = source
     }
 
+    /// Whether the handler is still connected: false once ``disconnect()``
+    /// ran, the object is gone, or GLib refused the connection (an unknown
+    /// signal name, for one).
+    @MainActor
+    public var isConnected: Bool {
+        guard handlerID != 0, let source else { return false }
+        return g_signal_handler_is_connected(source.pointer, handlerID) != 0
+    }
+
     /// Disconnects this signal handler.
     @MainActor
     public func disconnect() {

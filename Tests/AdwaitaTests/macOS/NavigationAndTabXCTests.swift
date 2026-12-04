@@ -424,7 +424,7 @@ final class NavigationAndTabXCTests: XCTestCase {
         XCTAssertTrue(page.pinned == false)
         XCTAssertTrue(page.selected == true)  // first page is auto-selected
         // child is read-only
-        XCTAssertNotNil(page.child.pointer)
+        XCTAssertEqual(gTypeName(of: page.child), "GtkLabel")
     }
 }
 #endif

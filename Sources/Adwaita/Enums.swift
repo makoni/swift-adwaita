@@ -555,8 +555,11 @@ public extension AdwTabViewShortcuts {
     /// No shortcuts.
     // libadwaita 1.10+ marks the enum `G_GNUC_FLAG_ENUM` (GLib 2.88+), so Swift
     // imports it as an `OptionSet` and hides the zero case; build it from the
-    // raw value so it compiles against both older and newer headers.
-    static let none = AdwTabViewShortcuts(rawValue: 0)
+    // raw value so it compiles against both older and newer headers. Computed,
+    // because a stored static `none` that is an empty option set draws a
+    // warning (`.none` reads like `Optional.none`), and `[]`, the fix the
+    // compiler suggests, does not compile against the older headers.
+    static var none: AdwTabViewShortcuts { AdwTabViewShortcuts(rawValue: 0) }
     /// Ctrl+Tab — switch to next tab.
     static let controlTab = ADW_TAB_VIEW_SHORTCUT_CONTROL_TAB
     /// Ctrl+Shift+Tab — switch to previous tab.

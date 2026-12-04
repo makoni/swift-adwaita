@@ -29,7 +29,7 @@ Quick guides:
 ## Features
 
 - **Imperative API** — no declarative DSL; create and configure widgets directly
-- **178 widget wrappers** — 74 auto-generated Adwaita + 104 hand-written GTK widgets, including a `WebView` wrapper for WebKitGTK 6.0 (opt-in via the separate `AdwaitaWebKit` product)
+- **178 widget wrappers** — 72 auto-generated Adwaita + 106 hand-written, including a `WebView` wrapper for WebKitGTK 6.0 (opt-in via the separate `AdwaitaWebKit` product)
 - **Zero raw pointers in public API** — all `OpaquePointer`/`gpointer` hidden behind Swift types
 - **Type-safe enums** — `SignalName`, `PropertyName`, `CSSClass`, `IconName` instead of raw strings
 - **Fluent setters** — method chaining: `Label("Hi").halign(.center).cssClass(.title1)`
@@ -182,7 +182,7 @@ CAdwaita          System library (pkg-config: libadwaita-1)
   │
 GObjectSupport    GObject lifecycle (ARC), signals, Variant, GValue
   │
-Adwaita           Widget wrappers (74 generated + 103 hand-written)
+Adwaita           Widget wrappers (72 generated + 105 hand-written)
 ```
 
 ### Key Types

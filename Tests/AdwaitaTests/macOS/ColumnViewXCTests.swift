@@ -16,7 +16,7 @@ final class ColumnViewXCTests: XCTestCase {
         store.appendPlaceholder()
         let selection = SingleSelection(model: store)
         let columnView = ColumnView(model: selection)
-        XCTAssertNotNil(columnView.pointer)
+        XCTAssertEqual(gTypeName(of: columnView), "GtkColumnView")
     }
 
     @MainActor func test_columnViewCreationWithNoSelection() {
@@ -25,7 +25,7 @@ final class ColumnViewXCTests: XCTestCase {
         store.appendPlaceholder()
         let selection = NoSelection(model: store)
         let columnView = ColumnView(model: selection)
-        XCTAssertNotNil(columnView.pointer)
+        XCTAssertEqual(gTypeName(of: columnView), "GtkColumnView")
     }
 
     @MainActor func test_columnViewCreationWithMultiSelection() {
@@ -34,7 +34,7 @@ final class ColumnViewXCTests: XCTestCase {
         store.appendPlaceholder()
         let selection = MultiSelection(model: store)
         let columnView = ColumnView(model: selection)
-        XCTAssertNotNil(columnView.pointer)
+        XCTAssertEqual(gTypeName(of: columnView), "GtkColumnView")
     }
 
     @MainActor func test_columnViewShowRowSeparators() {
@@ -164,7 +164,7 @@ final class ColumnViewXCTests: XCTestCase {
 
         columnView.appendColumn(col1)
         columnView.appendColumn(col2)
-        XCTAssertNotNil(columnView.pointer)
+        XCTAssertEqual(gTypeName(of: columnView), "GtkColumnView")
     }
 
     @MainActor func test_columnViewRemoveColumn() {
@@ -177,7 +177,7 @@ final class ColumnViewXCTests: XCTestCase {
         let column = ColumnViewColumn(title: "Temp", factory: factory)
         columnView.appendColumn(column)
         columnView.removeColumn(column)
-        XCTAssertNotNil(columnView.pointer)
+        XCTAssertEqual(gTypeName(of: columnView), "GtkColumnView")
     }
 
     @MainActor func test_columnViewInsertColumn() {
@@ -196,7 +196,7 @@ final class ColumnViewXCTests: XCTestCase {
         columnView.appendColumn(col1)
         columnView.appendColumn(col2)
         columnView.insertColumn(col3, at: 1)
-        XCTAssertNotNil(columnView.pointer)
+        XCTAssertEqual(gTypeName(of: columnView), "GtkColumnView")
     }
 
 }

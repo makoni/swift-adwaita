@@ -19,7 +19,7 @@ final class TreeModelXCTests: XCTestCase {
         let treeModel = TreeListModel(root: rootStore) { _ in
             nil
         }
-        XCTAssertNotNil(treeModel.listModelPointer)
+        XCTAssertEqual(gTypeName(ofInstance: treeModel.listModelPointer), "GtkTreeListModel")
     }
 
     @MainActor func test_treeListModelAutoexpand() {
@@ -63,7 +63,7 @@ final class TreeModelXCTests: XCTestCase {
             childStore.appendPlaceholder()
             return childStore
         }
-        XCTAssertNotNil(treeModel.listModelPointer)
+        XCTAssertEqual(gTypeName(ofInstance: treeModel.listModelPointer), "GtkTreeListModel")
     }
 
     @MainActor func test_treeListModelRowAccess() {
@@ -92,7 +92,7 @@ final class TreeModelXCTests: XCTestCase {
         }
 
         let selection = SingleSelection(listModel: treeModel.listModelPointer)
-        XCTAssertNotNil(selection.selectionModelPointer)
+        XCTAssertEqual(gTypeName(ofInstance: selection.selectionModelPointer), "GtkSingleSelection")
     }
 
     // MARK: - TreeExpander Tests
@@ -100,7 +100,7 @@ final class TreeModelXCTests: XCTestCase {
     @MainActor func test_treeExpanderCreation() {
         ensureAdwInit()
         let expander = TreeExpander()
-        XCTAssertNotNil(expander.pointer)
+        XCTAssertEqual(gTypeName(of: expander), "GtkTreeExpander")
     }
 
     @MainActor func test_treeExpanderChild() {
@@ -168,7 +168,7 @@ final class TreeModelXCTests: XCTestCase {
         let factory = SignalListItemFactory()
         let selection = NoSelection(model: store)
         let gridView = GridView(model: selection, factory: factory)
-        XCTAssertNotNil(gridView.pointer)
+        XCTAssertEqual(gTypeName(of: gridView), "GtkGridView")
     }
 
     @MainActor func test_gridViewMinColumns() {
@@ -212,7 +212,7 @@ final class TreeModelXCTests: XCTestCase {
         let factory = SignalListItemFactory()
         let selection = SingleSelection(model: store)
         let gridView = GridView(model: selection, factory: factory)
-        XCTAssertNotNil(gridView.pointer)
+        XCTAssertEqual(gTypeName(of: gridView), "GtkGridView")
         XCTAssertTrue(selection.selected == 0)
     }
 
@@ -224,7 +224,7 @@ final class TreeModelXCTests: XCTestCase {
         let factory = SignalListItemFactory()
         let selection = MultiSelection(model: store)
         let gridView = GridView(model: selection, factory: factory)
-        XCTAssertNotNil(gridView.pointer)
+        XCTAssertEqual(gTypeName(of: gridView), "GtkGridView")
     }
 
     @MainActor func test_gridViewInheritsFromWidget() {
@@ -244,7 +244,7 @@ final class TreeModelXCTests: XCTestCase {
         let mapped = MapListModel(model: store) { _ in
             GObjectRef(raw: cadw_object_new(cadw_type_object())!)
         }
-        XCTAssertNotNil(mapped.pointer)
+        XCTAssertEqual(gTypeName(of: mapped), "GtkMapListModel")
         XCTAssertTrue(mapped.count == 3)
     }
 
@@ -264,7 +264,7 @@ final class TreeModelXCTests: XCTestCase {
         let mapped = MapListModel(model: store) { _ in
             GObjectRef(raw: cadw_object_new(cadw_type_object())!)
         }
-        XCTAssertNotNil(mapped.listModelPointer)
+        XCTAssertEqual(gTypeName(ofInstance: mapped.listModelPointer), "GtkMapListModel")
     }
 
     @MainActor func test_mapListModelFromListModelPointer() {
@@ -301,7 +301,7 @@ final class TreeModelXCTests: XCTestCase {
             GObjectRef(raw: cadw_object_new(cadw_type_object())!)
         }
         let selection = NoSelection(listModel: mapped.listModelPointer)
-        XCTAssertNotNil(selection.pointer)
+        XCTAssertEqual(gTypeName(of: selection), "GtkNoSelection")
     }
 
     @MainActor func test_mapListModelInheritsFromGObjectRef() {
@@ -314,7 +314,7 @@ final class TreeModelXCTests: XCTestCase {
         ensureAdwInit()
         let store = ListStore()
         let flattened = FlattenListModel(model: store)
-        XCTAssertNotNil(flattened.pointer)
+        XCTAssertEqual(gTypeName(of: flattened), "GtkFlattenListModel")
     }
 
     @MainActor func test_flattenListModelEmptyStore() {
@@ -328,14 +328,14 @@ final class TreeModelXCTests: XCTestCase {
         ensureAdwInit()
         let store = ListStore()
         let flattened = FlattenListModel(model: store)
-        XCTAssertNotNil(flattened.listModelPointer)
+        XCTAssertEqual(gTypeName(ofInstance: flattened.listModelPointer), "GtkFlattenListModel")
     }
 
     @MainActor func test_flattenListModelFromOpaquePointer() {
         ensureAdwInit()
         let store = ListStore()
         let flattened = FlattenListModel(listModel: store.listModelPointer)
-        XCTAssertNotNil(flattened.pointer)
+        XCTAssertEqual(gTypeName(of: flattened), "GtkFlattenListModel")
         XCTAssertTrue(flattened.count == 0)
     }
 
@@ -344,7 +344,7 @@ final class TreeModelXCTests: XCTestCase {
         let store = ListStore()
         let flattened = FlattenListModel(model: store)
         let selection = NoSelection(listModel: flattened.listModelPointer)
-        XCTAssertNotNil(selection.pointer)
+        XCTAssertEqual(gTypeName(of: selection), "GtkNoSelection")
     }
 
     @MainActor func test_flattenListModelInheritsFromGObjectRef() {

@@ -117,7 +117,7 @@ struct AdwWidgetTests {
         ensureAdwInit()
         guard let spinner = Spinner() else { return }
         // Spinner should be instantiable
-        #expect(spinner.pointer != nil)
+        #expect(gTypeName(of: spinner) == "AdwSpinner")
     }
 
     @Test @MainActor func buttonContentProperties() {

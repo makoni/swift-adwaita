@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: 2026 Sergey Armodin
 
-// Auto-generated from Adw-1.gir — do not edit
+// Hand-written since libadwaita 1.10 deprecated the class: it calls through
+// the CAdwaita shims, which keep the deprecation out of the build.
 import CAdwaita
 import GObjectSupport
 
@@ -25,16 +26,16 @@ public final class EnumListItem: GObjectRef {
 
     /// The `name` property (read-only).
     public var name: String {
-        String(cString: adw_enum_list_item_get_name(opaquePointer))
+        String(cString: swiftadw_enum_list_item_get_name(opaquePointer))
     }
 
     /// The `nick` property (read-only).
     public var nick: String {
-        String(cString: adw_enum_list_item_get_nick(opaquePointer))
+        String(cString: swiftadw_enum_list_item_get_nick(opaquePointer))
     }
 
     /// The `value` property (read-only).
     public var value: Int {
-        Int(adw_enum_list_item_get_value(opaquePointer))
+        Int(swiftadw_enum_list_item_get_value(opaquePointer))
     }
 }

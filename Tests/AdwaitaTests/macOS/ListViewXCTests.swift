@@ -47,7 +47,7 @@ final class ListViewXCTests: XCTestCase {
         let store = ListStore()
         store.appendPlaceholder()
         let selection = NoSelection(model: store)
-        XCTAssertNotNil(selection.selectionModelPointer)
+        XCTAssertEqual(gTypeName(ofInstance: selection.selectionModelPointer), "GtkNoSelection")
     }
 
     @MainActor func test_singleSelectionCreation() {
@@ -75,7 +75,7 @@ final class ListViewXCTests: XCTestCase {
     @MainActor func test_signalListItemFactoryCreation() {
         ensureAdwInit()
         let factory = SignalListItemFactory()
-        XCTAssertNotNil(factory.pointer)
+        XCTAssertEqual(gTypeName(of: factory), "GtkSignalListItemFactory")
     }
 
     @MainActor func test_listViewCreation() {
@@ -109,7 +109,7 @@ final class ListViewXCTests: XCTestCase {
         let factory = SignalListItemFactory()
         let selection = SingleSelection(model: store)
         let listView = ListView(model: selection, factory: factory)
-        XCTAssertNotNil(listView.pointer)
+        XCTAssertEqual(gTypeName(of: listView), "GtkListView")
         XCTAssertTrue(selection.selected == 0)
     }
 
@@ -121,14 +121,14 @@ final class ListViewXCTests: XCTestCase {
         store.appendPlaceholder()
         store.appendPlaceholder()
         let selection = MultiSelection(model: store)
-        XCTAssertNotNil(selection.selectionModelPointer)
+        XCTAssertEqual(gTypeName(ofInstance: selection.selectionModelPointer), "GtkMultiSelection")
     }
 
     @MainActor func test_multiSelectionWithStringList() {
         ensureAdwInit()
         let strings = StringList(["a", "b", "c"])
         let selection = MultiSelection(model: strings)
-        XCTAssertNotNil(selection.selectionModelPointer)
+        XCTAssertEqual(gTypeName(ofInstance: selection.selectionModelPointer), "GtkMultiSelection")
     }
 
     @MainActor func test_multiSelectionSelectItem() {
@@ -217,7 +217,7 @@ final class ListViewXCTests: XCTestCase {
         let factory = SignalListItemFactory()
         let selection = MultiSelection(model: store)
         let listView = ListView(model: selection, factory: factory)
-        XCTAssertNotNil(listView.pointer)
+        XCTAssertEqual(gTypeName(of: listView), "GtkListView")
     }
 
     // MARK: - CustomFilter & FilterListModel Tests
@@ -225,7 +225,7 @@ final class ListViewXCTests: XCTestCase {
     @MainActor func test_customFilterCreation() {
         ensureAdwInit()
         let filter = CustomFilter { _ in true }
-        XCTAssertNotNil(filter.pointer)
+        XCTAssertEqual(gTypeName(of: filter), "GtkCustomFilter")
     }
 
     @MainActor func test_filterListModelCreation() {
@@ -237,7 +237,7 @@ final class ListViewXCTests: XCTestCase {
         let filter = CustomFilter { _ in true }
         let filtered = FilterListModel(model: store, filter: filter)
         XCTAssertTrue(filtered.count == 3)
-        XCTAssertNotNil(filtered.listModelPointer)
+        XCTAssertEqual(gTypeName(ofInstance: filtered.listModelPointer), "GtkFilterListModel")
     }
 
     @MainActor func test_filterListModelRejectsAll() {
@@ -264,19 +264,19 @@ final class ListViewXCTests: XCTestCase {
 
     @MainActor func test_customFilterChanged() {
         ensureAdwInit()
-        var showAll = true
-        let filter = CustomFilter { _ in showAll }
+        let showAll = TestFlag(true)
+        let filter = CustomFilter { _ in showAll.value }
         let store = ListStore()
         store.appendPlaceholder()
         store.appendPlaceholder()
         let filtered = FilterListModel(model: store, filter: filter)
         XCTAssertTrue(filtered.count == 2)
 
-        showAll = false
+        showAll.value = false
         filter.changed()
         XCTAssertTrue(filtered.count == 0)
 
-        showAll = true
+        showAll.value = true
         filter.changed()
         XCTAssertTrue(filtered.count == 2)
     }
@@ -290,7 +290,7 @@ final class ListViewXCTests: XCTestCase {
         let filter = CustomFilter { _ in true }
         let filtered = FilterListModel(model: store, filter: filter)
         let selection = NoSelection(listModel: filtered.listModelPointer)
-        XCTAssertNotNil(selection.selectionModelPointer)
+        XCTAssertEqual(gTypeName(ofInstance: selection.selectionModelPointer), "GtkNoSelection")
     }
 
     // MARK: - CustomSorter & SortListModel Tests
@@ -298,7 +298,7 @@ final class ListViewXCTests: XCTestCase {
     @MainActor func test_customSorterCreation() {
         ensureAdwInit()
         let sorter = CustomSorter { _, _ in 0 }
-        XCTAssertNotNil(sorter.pointer)
+        XCTAssertEqual(gTypeName(of: sorter), "GtkCustomSorter")
     }
 
     @MainActor func test_sortListModelCreation() {
@@ -310,7 +310,7 @@ final class ListViewXCTests: XCTestCase {
         let sorter = CustomSorter { _, _ in 0 }
         let sorted = SortListModel(model: store, sorter: sorter)
         XCTAssertTrue(sorted.count == 3)
-        XCTAssertNotNil(sorted.listModelPointer)
+        XCTAssertEqual(gTypeName(ofInstance: sorted.listModelPointer), "GtkSortListModel")
     }
 
     @MainActor func test_sortListModelPreservesCount() {
@@ -352,7 +352,7 @@ final class ListViewXCTests: XCTestCase {
         let sorter = CustomSorter { _, _ in 0 }
         let sorted = SortListModel(model: store, sorter: sorter)
         let selection = SingleSelection(listModel: sorted.listModelPointer)
-        XCTAssertNotNil(selection.selectionModelPointer)
+        XCTAssertEqual(gTypeName(ofInstance: selection.selectionModelPointer), "GtkSingleSelection")
         XCTAssertTrue(selection.selected == 0)
     }
 
@@ -369,7 +369,7 @@ final class ListViewXCTests: XCTestCase {
         XCTAssertTrue(sorted.count == 5)
 
         let selection = NoSelection(listModel: sorted.listModelPointer)
-        XCTAssertNotNil(selection.selectionModelPointer)
+        XCTAssertEqual(gTypeName(ofInstance: selection.selectionModelPointer), "GtkNoSelection")
     }
 
 }

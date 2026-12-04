@@ -9,7 +9,7 @@ import GObjectSupport
 /// Wraps `AdwApplicationWindow`, which provides adaptive layout features
 /// (breakpoints, split views) on top of `GtkApplicationWindow`.
 ///
-/// Inherits all window management from ``GtkWindow`` — title, sizing,
+/// Inherits all window management from ``GtkWindow-class`` — title, sizing,
 /// fullscreen, modal, close request, transient parent, and more.
 ///
 /// ```swift
