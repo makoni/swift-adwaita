@@ -209,10 +209,14 @@ final class MediaProtocolXCTests: XCTestCase {
     @MainActor func test_listBoxConformsToContainer() {
         ensureAdwInit()
         let list = ListBox()
-        let _: any Container = list
+        let container: any Container = list
         let child = Label("hi")
-        list.append(child)
-        list.remove(child)
+        let warnings = recordingGLibWarnings {
+            container.append(child)
+            container.remove(child)
+        }
+        XCTAssertNil(list.firstChild)
+        XCTAssertTrue(warnings.isEmpty, "\(warnings)")
     }
 
     @MainActor func test_flowBoxConformsToContainer() {

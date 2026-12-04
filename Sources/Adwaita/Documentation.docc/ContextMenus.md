@@ -8,29 +8,28 @@ For toolbar or row menus, use ``MenuButton`` with ``GMenuRef``:
 
 ```swift
 let menu = GMenuRef()
-menu.append(label: "Rename", detailedAction: "win.rename")
-menu.append(label: "Delete", detailedAction: "win.delete")
+menu.append("Rename", action: "win.rename")
+menu.append("Delete", action: "win.delete")
 
-let button = MenuButton(iconName: "open-menu-symbolic")
-button.menuModel = menu
+let button = MenuButton()
+button.iconName = "open-menu-symbolic"
+button.setMenuModel(menu)
 ```
 
 ## Right-click context menu
 
-Use ``PopoverMenu`` plus ``GestureClick`` for a custom context menu:
+Use ``PopoverMenu`` with `Widget.onRightClick` for a custom
+context menu:
 
 ```swift
-let popover = PopoverMenu()
-popover.menuModel = menu
+let popover = PopoverMenu(model: menu)
 
-let click = GestureClick(button: .secondary)
-// `targetWidget` owns `click`, so capture it weakly
-click.onPressed { [weak targetWidget] _, x, y in
+// `targetWidget` owns the click gesture, so capture it weakly
+targetWidget.onRightClick { [weak targetWidget] x, y in
     guard let targetWidget else { return }
-    popover.setParent(targetWidget)
-    popover.present(from: targetWidget, x: x, y: y)
+    // Parents the popover to `targetWidget` and points it at the click.
+    popover.present(from: targetWidget, x: Int(x), y: Int(y))
 }
-targetWidget.addController(click)
 ```
 
 ## Keep menu actions explicit

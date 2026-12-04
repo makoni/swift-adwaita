@@ -181,8 +181,15 @@ struct SignalLifecycleTests {
         ensureAdwInit()
         let list = ListBox()
         let label = Label("Item")
-        list.append(label)
-        list.remove(label)
+        let warnings = recordingGLibWarnings {
+            list.append(label)
+            #expect(list.firstChild != nil)
+            // append wraps the label in a GtkListBoxRow; remove takes the row
+            // out along with it.
+            list.remove(label)
+        }
+        #expect(list.firstChild == nil)
+        #expect(warnings.isEmpty, "\(warnings)")
     }
 
     @Test @MainActor func overlayAddRemoveOverlays() {

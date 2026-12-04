@@ -52,11 +52,36 @@ final class LayoutAndMenuXCTests: XCTestCase {
         let menu = GMenuRef()
         menu.append("Copy", action: "app.copy")
 
-        let row = ListBoxRow()
-        let popoverMenu = PopoverMenu(model: menu)
+        var popoverSlot: WeakPointerSlot?
+        let warnings = recordingGLibWarnings {
+            let row = ListBoxRow()
+            let popoverMenu = PopoverMenu(model: menu)
+            popoverSlot = WeakPointerSlot(watching: popoverMenu.gobjectPointer)
 
-        XCTAssertTrue(popoverMenu.present(from: row, x: 4, y: 4) == false)
-        XCTAssertTrue(popoverMenu.parent?.widgetPointer == row.widgetPointer)
+            XCTAssertTrue(popoverMenu.present(from: row, x: 4, y: 4) == false)
+            XCTAssertTrue(popoverMenu.parent?.isSame(as: row) == true)
+            // Presenting again from the same row keeps it attached.
+            _ = popoverMenu.present(from: row)
+            XCTAssertTrue(popoverMenu.parent?.isSame(as: row) == true)
+        }
+        // The row goes first: it detaches the popover, instead of being
+        // finalized with the popover still attached, and the popover goes too.
+        XCTAssertTrue(warnings.isEmpty, "\(warnings)")
+        XCTAssertTrue(popoverSlot?.isCleared == true)
+    }
+
+    @MainActor func test_popoverDetachedWhenItsParentIsDestroyed() {
+        ensureAdwInit()
+        var popoverSlot: WeakPointerSlot?
+        let warnings = recordingGLibWarnings {
+            let label = Label("Anchor")
+            let popover = Popover()
+            popoverSlot = WeakPointerSlot(watching: popover.gobjectPointer)
+            XCTAssertTrue(popover.present(from: label, x: 1, y: 1) == false)
+            XCTAssertTrue(popover.parent?.isSame(as: label) == true)
+        }
+        XCTAssertTrue(warnings.isEmpty, "\(warnings)")
+        XCTAssertTrue(popoverSlot?.isCleared == true)
     }
 
     @MainActor func test_gmenuAppendSubmenu() {

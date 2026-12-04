@@ -6,6 +6,7 @@ import Foundation
 import Testing
 
 @testable import Adwaita
+@testable import GObjectSupport
 
 /// Helper to verify subclass relationships at runtime.
 ///
@@ -65,6 +66,60 @@ func gTypeName(ofInstance pointer: UnsafeMutableRawPointer) -> String {
 
 func gTypeName(ofInstance pointer: OpaquePointer) -> String {
     gTypeName(ofInstance: UnsafeMutableRawPointer(pointer))
+}
+
+// MARK: - GLib warning capture
+
+/// Warnings and criticals GLib logged while ``recordingGLibWarnings(_:)`` ran.
+/// GLib allows one log writer per process, and the library owns it
+/// (`MainContext.silenceSpuriousScrollbarWarnings()`), so this observes that
+/// writer rather than installing a second one, which would abort the
+/// process. It records only while a capture is open; it may be called from
+/// any thread.
+private nonisolated(unsafe) var glibWarningCapture = (active: false, installed: false, messages: [String]())
+private let glibWarningCaptureLock = NSLock()
+
+private let glibWarningRecordingWriter: GLogWriterFunc = { level, fields, nFields, _ in
+    // G_LOG_LEVEL_CRITICAL (1 << 3) and G_LOG_LEVEL_WARNING (1 << 4), by value:
+    // GLib 2.88 marks GLogLevelFlags a flag enum, which changes the import.
+    let isWarning = UInt32(truncatingIfNeeded: level.rawValue) & (1 << 3 | 1 << 4) != 0
+    if isWarning, let fields {
+        var domain = ""
+        var message = ""
+        for index in 0 ..< Int(nFields) {
+            guard let key = fields[index].key, let value = fields[index].value else { continue }
+            switch String(cString: key) {
+            case "GLIB_DOMAIN": domain = String(cString: value.assumingMemoryBound(to: CChar.self))
+            case "MESSAGE": message = String(cString: value.assumingMemoryBound(to: CChar.self))
+            default: break
+            }
+        }
+        glibWarningCaptureLock.withLock {
+            if glibWarningCapture.active {
+                glibWarningCapture.messages.append("\(domain): \(message)")
+            }
+        }
+    }
+    return G_LOG_WRITER_HANDLED
+}
+
+/// Runs `body` and returns the GLib, GTK and libadwaita warnings and
+/// criticals logged meanwhile, as `"<domain>: <message>"`.
+@MainActor
+func recordingGLibWarnings(_ body: () throws -> Void) rethrows -> [String] {
+    let install = glibWarningCaptureLock.withLock {
+        defer { glibWarningCapture.installed = true }
+        glibWarningCapture.active = true
+        glibWarningCapture.messages = []
+        return !glibWarningCapture.installed
+    }
+    if install {
+        MainContext.silenceSpuriousScrollbarWarnings()
+        logWriterObserver = glibWarningRecordingWriter
+    }
+    defer { glibWarningCaptureLock.withLock { glibWarningCapture.active = false } }
+    try body()
+    return glibWarningCaptureLock.withLock { glibWarningCapture.messages }
 }
 
 /// One-time GTK/Adw init for tests that instantiate widgets.

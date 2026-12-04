@@ -218,10 +218,14 @@ extension SerializedLifecycleSuites {
         @Test @MainActor func listBoxConformsToContainer() {
             ensureAdwInit()
             let list = ListBox()
-            let _: any Container = list
+            let container: any Container = list
             let child = Label("hi")
-            list.append(child)
-            list.remove(child)
+            let warnings = recordingGLibWarnings {
+                container.append(child)
+                container.remove(child)
+            }
+            #expect(list.firstChild == nil)
+            #expect(warnings.isEmpty, "\(warnings)")
         }
 
         @Test @MainActor func flowBoxConformsToContainer() {

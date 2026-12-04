@@ -418,7 +418,16 @@ private enum ScrollbarWarningFilter {
     }
 }
 
+/// Sees every log message the writer below receives, before it filters
+/// anything, while set. For the test target (through `@testable import`):
+/// GLib allows a single writer per process, and once
+/// ``MainContext/silenceSpuriousScrollbarWarnings()`` has run it is this one,
+/// so tests that collect warnings hook in here instead of installing their
+/// own. Its return value is ignored.
+nonisolated(unsafe) var logWriterObserver: GLogWriterFunc?
+
 private let logWriter: GLogWriterFunc = { level, fields, nFields, _ in
+    _ = logWriterObserver?(level, fields, nFields, nil)
     var messagePointer: UnsafePointer<CChar>? = nil
     for i in 0 ..< Int(nFields) {
         let field = fields!.advanced(by: i).pointee

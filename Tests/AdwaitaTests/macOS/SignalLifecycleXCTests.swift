@@ -180,8 +180,15 @@ final class SignalLifecycleXCTests: XCTestCase {
         ensureAdwInit()
         let list = ListBox()
         let label = Label("Item")
-        list.append(label)
-        list.remove(label)
+        let warnings = recordingGLibWarnings {
+            list.append(label)
+            XCTAssertNotNil(list.firstChild)
+            // append wraps the label in a GtkListBoxRow; remove takes the row
+            // out along with it.
+            list.remove(label)
+        }
+        XCTAssertNil(list.firstChild)
+        XCTAssertTrue(warnings.isEmpty, "\(warnings)")
     }
 
     @MainActor func test_overlayAddRemoveOverlays() {
