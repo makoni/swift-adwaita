@@ -552,7 +552,7 @@ sudo apt install flatpak-builder   # Ubuntu/Debian
 sudo dnf install flatpak-builder   # Fedora
 
 # Install GNOME SDK and Swift extension
-flatpak install flathub org.gnome.Sdk//48 org.freedesktop.Sdk.Extension.swift6//24.08
+flatpak install flathub org.gnome.Sdk//51 org.freedesktop.Sdk.Extension.swift6//26.08
 ```
 
 ### Flatpak Manifest
@@ -562,7 +562,7 @@ Create a manifest file (e.g., `com.example.MyApp.yml`):
 ```yaml
 app-id: com.example.MyApp
 runtime: org.gnome.Platform
-runtime-version: "48"
+runtime-version: "51"
 sdk: org.gnome.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.swift6
