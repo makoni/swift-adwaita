@@ -263,6 +263,7 @@ struct ToplevelWindowOwnershipTests {
     }
 
     @Test("calling retainUntilClose on a window does not keep it alive after destroy") @MainActor
+    @available(*, deprecated, message: "Exercises the deprecated retainUntilClose().")
     func retainUntilCloseOnPresentedWindowDoesNotKeepItAlive() {
         ensureAdwInit()
         var slot: WeakPointerSlot?
@@ -347,6 +348,7 @@ struct ToplevelWindowOwnershipTests {
     }
 
     @Test("calling retainUntilClose on an ApplicationWindow does not keep it alive after destroy") @MainActor
+    @available(*, deprecated, message: "Exercises the deprecated retainUntilClose().")
     func retainUntilCloseOnPresentedApplicationWindowDoesNotKeepItAlive() throws {
         ensureAdwInit()
         let app = Application(id: "com.test.toplevelwindowownership.appw6.t\(UInt32.random(in: 0 ..< UInt32.max))")

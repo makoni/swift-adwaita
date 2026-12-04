@@ -16,23 +16,23 @@ has its own ownership rules:
 Most of the time you should create a widget, attach it to a parent, and let the
 parent own it.
 
-## Keep transient widgets alive when GTK shows them later
+## Transient widgets stay alive while GTK shows them
 
-If a widget is presented asynchronously and you do not store it anywhere else,
-retain it until GTK closes it:
+A dialog or popover created in a local scope needs nothing else to stay alive
+once it is presented: GTK holds it while it is shown, and the wrapper lives as
+long as GTK does. When the dialog closes, GTK lets go and both are freed.
 
 ```swift
 let dialog = Dialog()
 dialog.title = "Details"
 dialog.child = Label("Loaded lazily")
-dialog.retainUntilClose()
 dialog.present(parentWidget)
+// `dialog` going out of scope here does not close or free it.
 ```
 
-Top-level windows (`GtkWindow` and subclasses) do not need the extra retain at
-all: GTK keeps them alive in its toplevel list, so ``Widget/retainUntilClose()``
-is a no-op on windows — the strong capture it installs would be a reference
-cycle, because "destroy" only fires when the last reference goes.
+Top-level windows behave the same way: GTK keeps them in its toplevel list
+until they are destroyed. ``Widget/retainUntilClose()`` is deprecated and does
+nothing; it used to keep non-window widgets alive forever.
 
 ## Parenting transfers UI ownership
 
