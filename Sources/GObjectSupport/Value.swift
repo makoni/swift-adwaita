@@ -20,12 +20,18 @@ import CAdwaita
 /// print(boolVal.boolValue)            // true
 ///
 /// // Pass to GObject property APIs
-/// let propValue = widget.getProperty("label")
+/// var propValue = widget.getProperty("label")
 /// print(propValue.stringValue ?? "")
 /// ```
 @MainActor
 public struct GValueRef {
     private var gvalue: GValue
+
+    /// Creates an empty GValue of `type`, for GLib to fill in.
+    init(type: GType) {
+        gvalue = GValue()
+        g_value_init(&gvalue, type)
+    }
 
     /// Creates a GValue holding a `String`.
     public init(_ value: String) {
@@ -125,9 +131,18 @@ public struct GValueRef {
 // MARK: - GObject property access
 
 public extension GObjectRef {
-    /// Gets a GObject property by name.
+    /// Gets a GObject property by name, as a value of the property's own
+    /// type: read it with the accessor that matches (`stringValue` for a
+    /// string property, `boolValue` for a boolean, …).
     func getProperty(_ name: String) -> GValueRef {
-        var gvalue = GValueRef(Int32(0))
+        // GLib copies a property only into a GValue of its own type; any
+        // other type is a CRITICAL and leaves the value at its default. An
+        // unknown name gets an int value, and GLib's own warning for it.
+        let objectClass = UnsafeMutableRawPointer(gobjectPointer.pointee.g_type_instance.g_class)
+            .assumingMemoryBound(to: GObjectClass.self)
+        var gvalue =
+            g_object_class_find_property(objectClass, name).map { GValueRef(type: $0.pointee.value_type) }
+            ?? GValueRef(Int32(0))
         gvalue.withUnsafeMutablePointer { ptr in
             g_object_get_property(gobjectPointer, name, ptr)
         }

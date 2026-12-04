@@ -218,5 +218,35 @@ final class PropertyBindingXCTests: XCTestCase {
         bar.fraction = 1.0
         XCTAssertTrue(abs(bar.fraction - 1.0) < 0.01)
     }
+
+    // MARK: - getProperty reads the property's own type
+
+    // GLib copies a property only into a GValue of its type; the getter used
+    // to prepare an int for every property, so a string or boolean came back
+    // as 0 (with a GLib-GObject-CRITICAL).
+
+    @MainActor func test_getPropertyReadsAStringProperty() {
+        ensureAdwInit()
+        let label = Label("Hello")
+        var value = label.getProperty("label")
+        XCTAssertEqual(value.stringValue, "Hello")
+    }
+
+    @MainActor func test_getPropertyReadsABooleanProperty() {
+        ensureAdwInit()
+        let label = Label("Hello")
+        label.selectable = true
+        var value = label.getProperty("selectable")
+        XCTAssertTrue(value.boolValue)
+    }
+
+    @MainActor func test_getPropertyRoundTripsThroughSetProperty() {
+        ensureAdwInit()
+        let first = Label("First")
+        let second = Label("Second")
+        var value = first.getProperty("label")
+        second.setProperty("label", value: &value)
+        XCTAssertEqual(second.text, "First")
+    }
 }
 #endif

@@ -219,5 +219,37 @@ struct PropertyBindingTests {
         bar.fraction = 1.0
         #expect(abs(bar.fraction - 1.0) < 0.01)
     }
+
+    // MARK: - getProperty reads the property's own type
+
+    // GLib copies a property only into a GValue of its type; the getter used
+    // to prepare an int for every property, so a string or boolean came back
+    // as 0 (with a GLib-GObject-CRITICAL).
+
+    @Test @MainActor func getPropertyReadsAStringProperty() {
+        ensureAdwInit()
+        let label = Label("Hello")
+        var value = label.getProperty("label")
+        let text = value.stringValue
+        #expect(text == "Hello")
+    }
+
+    @Test @MainActor func getPropertyReadsABooleanProperty() {
+        ensureAdwInit()
+        let label = Label("Hello")
+        label.selectable = true
+        var value = label.getProperty("selectable")
+        let selectable = value.boolValue
+        #expect(selectable)
+    }
+
+    @Test @MainActor func getPropertyRoundTripsThroughSetProperty() {
+        ensureAdwInit()
+        let first = Label("First")
+        let second = Label("Second")
+        var value = first.getProperty("label")
+        second.setProperty("label", value: &value)
+        #expect(second.text == "First")
+    }
 }
 #endif
