@@ -541,7 +541,8 @@ open class Widget: GObjectRef, @preconcurrency CustomDebugStringConvertible {
     /// short-circuit GTK's default behaviour — for example, an
     /// `onPasteClipboard` handler intercepting the
     /// `paste-clipboard` signal to run a custom paste path before
-    /// the default text-paste implementation runs.
+    /// the default text-paste implementation runs. Outside an emission
+    /// of that signal there is nothing to stop, and GLib logs a critical.
     public func stopSignalEmission(named name: String) {
         g_signal_stop_emission_by_name(pointer, name)
     }

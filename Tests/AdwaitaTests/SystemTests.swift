@@ -225,13 +225,17 @@ struct SystemTests {
         // whether to short-circuit GTK's default text-paste behaviour
         // and run a custom (e.g. image) paste path instead.
         let view = TextView()
-        let connection: SignalConnection = view.onPasteClipboard {}
-        connection.disconnect()
-
-        // No-op when called outside an active signal emission, but the
-        // method must exist on every Widget so the handler can call
-        // it without dropping into raw GObject C.
-        view.stopSignalEmission(named: "paste-clipboard")
+        var laterHandlerRan = false
+        let stopping = view.onPasteClipboard { [weak view] in
+            view?.stopSignalEmission(named: "paste-clipboard")
+        }
+        let later = view.onPasteClipboard { laterHandlerRan = true }
+        // The paste action emits `paste-clipboard`; the first handler stops
+        // the emission, so the one connected after it never runs.
+        _ = gtk_widget_activate_action_variant(view.widgetPointer, "clipboard.paste", nil)
+        #expect(!laterHandlerRan)
+        stopping.disconnect()
+        later.disconnect()
     }
 
     // MARK: - Texture PNG Encoding

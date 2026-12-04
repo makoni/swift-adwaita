@@ -292,7 +292,7 @@ final class DeepCoverageXCTests: XCTestCase {
 
     @MainActor func test_windowPresentAndCloseDoesNotCrash() throws {
         ensureAdwInit()
-        let app = Application(id: "com.test.deepcoverage.window.\(UInt32.random(in: 0 ..< UInt32.max))")
+        let app = Application(id: "com.test.deepcoverage.window.t\(UInt32.random(in: 0 ..< UInt32.max))")
         try app.register()
         let win = ApplicationWindow(application: app)
         win.title = "Transient"
