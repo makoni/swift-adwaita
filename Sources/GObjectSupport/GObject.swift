@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Sergey Armodin
 
 import CAdwaita
+import Foundation
 
 public extension GBindingFlags {
     static let bidirectional = Self(rawValue: 1 << 0)
@@ -56,13 +57,40 @@ private final class GObjectToggleState: @unchecked Sendable {
                 _ = Unmanaged.passUnretained(wrapper).retain()
             }
         } else if g_atomic_int_compare_and_exchange(&isStrong, 1, 0) != 0 {
-            Unmanaged.passUnretained(wrapper).release()
+            Self.release(Unmanaged.passUnretained(wrapper))
         }
+    }
+
+    /// Releasing may run the wrapper's deinit, which hops to the main actor
+    /// through libdispatch when it is not already on it. A toggle can come
+    /// from a thread GLib or GTK runs on its own, and while that thread is
+    /// exiting: GTK keeps a thread's GL context in thread-local storage, and
+    /// the context's last reference to the display goes with the thread.
+    /// libdispatch is freeing the thread's caches at that point, and frees
+    /// the hop's memory twice. So a release outside both the main thread and
+    /// any Swift task waits for the GLib main loop; the reference held until
+    /// then keeps the wrapper alive, and a toggle back to strong in between
+    /// only adds a retain.
+    ///
+    /// (A Swift task, not just "the main thread": under Swift Testing on
+    /// Linux the main actor runs on pool threads, which come and go.)
+    private static func release(_ wrapper: Unmanaged<GObjectRef>) {
+        guard Thread.isMainThread || withUnsafeCurrentTask(body: { $0 != nil }) else {
+            scheduleDeferredBoxRelease(wrapper.toOpaque())
+            return
+        }
+        wrapper.release()
     }
 }
 
 /// qdata key marking that a GObject already has its toggle-ref wrapper.
-private let toggleWrapperQuark = g_quark_from_static_string("swift-adwaita-toggle-wrapper")
+///
+/// `g_quark_from_string`, not `_from_static_string`: GLib keeps the string
+/// it is given for the life of the process, and the C string Swift passes
+/// for a literal is a temporary buffer freed as soon as the call returns.
+/// Every later lookup of a key by name (`g_object_get_data` and the like)
+/// then read freed memory.
+private let toggleWrapperQuark = g_quark_from_string("swift-adwaita-toggle-wrapper")
 
 /// Base class for all GObject-derived Swift wrappers.
 ///
