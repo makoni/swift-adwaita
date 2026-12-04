@@ -167,6 +167,20 @@ func spinMainLoop(iterations: Int = 10) {
     }
 }
 
+/// Iterates the GLib main loop until `condition` holds or `timeout` passes,
+/// for work that takes real time (animations) rather than a number of
+/// iterations.
+@MainActor
+func spinMainLoop(until condition: () -> Bool, timeout: Duration = .seconds(2)) {
+    let clock = ContinuousClock()
+    let deadline = clock.now.advanced(by: timeout)
+    while !condition(), clock.now < deadline {
+        if g_main_context_iteration(nil, 0) == 0 {
+            usleep(5_000)
+        }
+    }
+}
+
 /// Runs a test body and then drains the GLib main loop after local GTK objects
 /// have gone out of scope, which helps async destroy/finalize work complete.
 @MainActor

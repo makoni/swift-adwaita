@@ -36,7 +36,9 @@ struct DialogOwnershipTests {
         if let raw {
             adw_dialog_force_close(raw.assumingMemoryBound(to: AdwDialog.self))
         }
-        spinMainLoop(iterations: 50)
+        // Closing may animate (libadwaita 1.5 does even on force-close), so
+        // wait by time rather than by a count of main-loop iterations.
+        spinMainLoop(until: { slot?.isCleared == true })
         #expect(slot?.isCleared == true, "a closed dialog nobody references must finalize")
     }
 
@@ -60,7 +62,9 @@ struct DialogOwnershipTests {
         if let raw {
             adw_dialog_force_close(raw.assumingMemoryBound(to: AdwDialog.self))
         }
-        spinMainLoop(iterations: 50)
+        // Closing may animate (libadwaita 1.5 does even on force-close), so
+        // wait by time rather than by a count of main-loop iterations.
+        spinMainLoop(until: { slot?.isCleared == true })
         #expect(slot?.isCleared == true, "retainUntilClose used to capture the dialog in a destroy handler: a cycle")
     }
 }
