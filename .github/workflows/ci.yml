@@ -69,8 +69,16 @@ jobs:
         # crash an app only now and then and far from their cause. GLib and
         # GTK keep objects for the life of the process, so leak detection
         # would report theirs.
+        #
+        # Render with Cairo and keep GDK off GL: Xvfb has no GPU, and when
+        # GTK 4.22 fails to make a GL context current while it picks a
+        # renderer it passes a null renderer name to strstr() and crashes
+        # (gl_supported_platform in gskrenderer.c). The slower ASan build
+        # hit that on main. No test reads pixels.
         env:
           ASAN_OPTIONS: detect_leaks=0
+          GSK_RENDERER: cairo
+          GDK_DISABLE: gl
         run: xvfb-run swift test --no-parallel --sanitize=address
 
   build-macos:
