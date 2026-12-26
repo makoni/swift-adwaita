@@ -19,9 +19,8 @@ struct FileDialogExample: DemoExample {
             FileFilter(name: "All files", patterns: ["*"]),
         ])
 
-        // Open — callback form (works inside a running GTK application,
-        // where Task { @MainActor in ... } bodies never execute because
-        // GLib's main loop doesn't drain Swift's DispatchQueue.main).
+        // Open — in a Task, `try await dialog.open(parent: widget)`
+        // does the same.
         dialog.open(parent: widget) { result in
             switch result {
             case .success(let path?):

@@ -283,20 +283,26 @@ let highlighted = Label(searchText)
 highlighted.attributes = attrs
 ```
 
-### GTK-friendly async scheduling
+### Swift concurrency
+
+`Application.run()` runs Swift's main actor from the GLib main loop, so tasks started in signal handlers just work:
 
 ```swift
-MainContext.task {
-    statusLabel.text = "Saved"
+saveButton.onClicked { [weak statusLabel] in
+    Task { @MainActor in
+        let size = await Task.detached { expensiveExport() }.value
+        statusLabel?.text = "Saved \(size) bytes"
+    }
 }
+```
 
+`MainContext` schedules through GLib itself, for timers and for work that should wait until the loop is idle:
+
+```swift
 MainContext.task(after: .seconds(1)) {
     toast.dismiss()
 }
 ```
-
-Do not use `Task { @MainActor in ... }` from a running GTK app. GLib does not
-drive the dispatch main queue.
 
 ### Type-Safe Icons and CSS
 
@@ -311,16 +317,22 @@ button.addCSSClass(.destructiveAction)
 
 ### Dialogs, clipboard, URI launching
 
-Every async-looking surface in swift-adwaita ships in two shapes:
+Every asynchronous call comes in two shapes that do the same thing: an **`async` form**, and a **callback form** whose closure runs on the main actor.
 
-- A **callback form** — `…(parent: window) { result in … }`. The closure runs on the main actor from the GLib main loop. **Use this inside a running GTK application** (any handler called from `onClicked` / `onActivate` / a GTK signal in general).
-- An **`async` form** — `try await …`. Convenient in tests, macOS CLIs, or anywhere something else is draining Swift's `DispatchQueue.main`. Don't use it inside a `g_application_run` app.
+#### Async form
 
-#### Why the split
+```swift
+openButton.onClicked { [weak window] in
+    guard let window else { return }
+    Task { @MainActor in
+        if let path = try await FileDialog().open(parent: window) {
+            print("Selected: \(path)")
+        }
+    }
+}
+```
 
-Swift's default `MainActor` executor is `DispatchQueue.main`, and the GLib main loop does not drain it — so a `Task { @MainActor in await dialog.open(...) }` kicked off from a button click just sits there and the dialog never appears. The callback forms side-step Swift Concurrency entirely and go through a GLib-native `GAsyncReadyCallback`, which GLib's loop does dispatch.
-
-#### Callback form (prefer this in GTK apps)
+#### Callback form
 
 ```swift
 let dialog = FileDialog()
@@ -365,12 +377,6 @@ editor.onPasteClipboard { [weak editor] in
         }
     }
 }
-```
-
-#### Async form (tests / non-GTK)
-
-```swift
-let path = try await dialog.open(parent: window) // ok in XCTest, don't do this inside onClicked.
 ```
 
 ### Adaptive Layout

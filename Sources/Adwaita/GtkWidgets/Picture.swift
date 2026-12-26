@@ -345,13 +345,6 @@ public final class Texture: GObjectRef {
     /// (which uses `gdk_texture_new_from_filename` and only natively handles PNG and JPEG
     /// on most GTK builds).
     ///
-    /// > Warning: Inside a GTK application use ``load(from:completion:)``.
-    /// > The outer `Task { @MainActor in let texture = try await
-    /// > Texture.load(...) }` never runs under the GLib main loop — Swift's
-    /// > default main actor executor is `DispatchQueue.main`, which GLib
-    /// > does not drain. The `async` form is intended for tests and non-GTK
-    /// > contexts.
-    ///
     /// - Parameter fileURL: A file URL pointing to a readable image.
     /// - Throws: ``ImageDecodingError`` if the file cannot be opened or decoded.
     /// - Returns: A texture that mirrors the file's pixel data.
@@ -365,14 +358,9 @@ public final class Texture: GObjectRef {
     /// Decodes a raster image off the main thread and reports the result
     /// through a completion handler on the GLib main loop.
     ///
-    /// Callback-based counterpart to ``load(from:)``. Prefer this form
-    /// inside GTK applications: Swift's default main actor executor is
-    /// `DispatchQueue.main`, which the GLib main loop does not drain, so
-    /// `Task { @MainActor in let texture = try await Texture.load(...)
-    /// }` bodies never execute. The decode still runs on a cooperative
-    /// background thread via `Task.detached`; the completion hop back to
-    /// the main actor goes through `MainContext.idle(_:)`, which the GLib
-    /// main loop does drain.
+    /// Callback-based counterpart to ``load(from:)``. The decode
+    /// runs on a cooperative background thread via `Task.detached`; the
+    /// completion runs from `MainContext.idle(_:)`.
     ///
     /// - Parameters:
     ///   - fileURL: A file URL pointing to a readable image.
