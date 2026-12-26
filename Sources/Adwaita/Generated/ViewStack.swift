@@ -59,10 +59,17 @@ public final class ViewStack: Widget {
     }
 
     /// Whether animated transitions are enabled when switching pages.
+    /// - Note: Before libadwaita 1.7 this is `false` and setting it does nothing.
     /// - Since: libadwaita 1.7
     public var enableTransitions: Bool {
-        get { adw_view_stack_get_enable_transitions(opaquePointer) != 0 }
-        set { adw_view_stack_set_enable_transitions(opaquePointer, newValue ? 1 : 0) }
+        get {
+            guard AdwaitaVersion.isAtLeast(1, 7) else { return false }
+            return adw_view_stack_get_enable_transitions(opaquePointer) != 0
+        }
+        set {
+            guard AdwaitaVersion.isAtLeast(1, 7) else { return }
+            adw_view_stack_set_enable_transitions(opaquePointer, newValue ? 1 : 0)
+        }
     }
 
     /// Whether all pages are the same width as the widest page.
@@ -72,16 +79,25 @@ public final class ViewStack: Widget {
     }
 
     /// The duration of page transition animations, in milliseconds.
+    /// - Note: Before libadwaita 1.7 this is `0` and setting it does nothing.
     /// - Since: libadwaita 1.7
     public var transitionDuration: Int {
-        get { Int(adw_view_stack_get_transition_duration(opaquePointer)) }
-        set { adw_view_stack_set_transition_duration(opaquePointer, UInt32(newValue)) }
+        get {
+            guard AdwaitaVersion.isAtLeast(1, 7) else { return 0 }
+            return Int(adw_view_stack_get_transition_duration(opaquePointer))
+        }
+        set {
+            guard AdwaitaVersion.isAtLeast(1, 7) else { return }
+            adw_view_stack_set_transition_duration(opaquePointer, UInt32(newValue))
+        }
     }
 
     /// Whether a page transition animation is currently in progress (read-only).
+    /// - Note: Before libadwaita 1.7 this is `false`.
     /// - Since: libadwaita 1.7
     public var transitionRunning: Bool {
-        adw_view_stack_get_transition_running(opaquePointer) != 0
+        guard AdwaitaVersion.isAtLeast(1, 7) else { return false }
+        return adw_view_stack_get_transition_running(opaquePointer) != 0
     }
 
     /// Whether all pages are the same height as the tallest page.

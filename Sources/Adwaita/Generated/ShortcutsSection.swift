@@ -34,8 +34,7 @@ public final class ShortcutsSection: GObjectRef {
     ///
     /// - Note: Requires libadwaita 1.8+. Returns `nil` on older versions.
     public init?(title: String?) {
-        guard AdwaitaVersion.isAtLeast(1, 8) else { return nil }
-        let ptr = adw_shortcuts_section_new(title)!
+        guard AdwaitaVersion.isAtLeast(1, 8), let ptr = adw_shortcuts_section_new(title) else { return nil }
         super.init(raw: UnsafeMutableRawPointer(ptr))
     }
 

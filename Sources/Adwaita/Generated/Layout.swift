@@ -25,8 +25,7 @@ public final class Layout: GObjectRef {
 
     /// Creates a new `Layout`. Returns `nil` if libadwaita < 1.6.
     public init?(content: Widget) {
-        guard AdwaitaVersion.isAtLeast(1, 6) else { return nil }
-        let ptr = cadw_layout_new(content.widgetPointer)!
+        guard AdwaitaVersion.isAtLeast(1, 6), let ptr = cadw_layout_new(content.widgetPointer) else { return nil }
         super.init(raw: UnsafeMutableRawPointer(ptr))
     }
 

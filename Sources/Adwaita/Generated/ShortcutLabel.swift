@@ -39,8 +39,7 @@ public final class ShortcutLabel: Widget {
     ///
     /// - Note: Requires libadwaita 1.8+. Returns `nil` on older versions.
     public init?(accelerator: String) {
-        guard AdwaitaVersion.isAtLeast(1, 8) else { return nil }
-        let ptr = adw_shortcut_label_new(accelerator)!
+        guard AdwaitaVersion.isAtLeast(1, 8), let ptr = adw_shortcut_label_new(accelerator) else { return nil }
         super.init(raw: UnsafeMutableRawPointer(ptr))
     }
 

@@ -481,8 +481,8 @@ static inline void adw_view_stack_set_transition_duration(AdwViewStack *s, guint
 static inline gboolean adw_view_stack_get_transition_running(AdwViewStack *s) { (void)s; return 0; }
 
 // StyleManager fonts (1.7+)
-static inline const char *adw_style_manager_get_document_font_name(AdwStyleManager *s) { (void)s; return ""; }
-static inline const char *adw_style_manager_get_monospace_font_name(AdwStyleManager *s) { (void)s; return ""; }
+static inline const char *adw_style_manager_get_document_font_name(AdwStyleManager *s) { (void)s; return "Sans 11"; }
+static inline const char *adw_style_manager_get_monospace_font_name(AdwStyleManager *s) { (void)s; return "Monospace 11"; }
 
 // PreferencesPage.banner (1.7+)
 static inline AdwBanner *adw_preferences_page_get_banner(AdwPreferencesPage *s) { (void)s; return NULL; }
@@ -673,6 +673,15 @@ static inline GdkFileList *cadw_value_get_file_list(const GValue *value) {
 }
 
 // Runtime version checking — always uses the loaded library's version.
+// What these properties report where libadwaita does not have them yet. In C,
+// because the stubs above declare the types as plain integers.
+static inline AdwAccentColor cadw_accent_color_default(void) { return (AdwAccentColor)0; }
+static inline AdwBannerButtonStyle cadw_banner_button_style_default(void) { return (AdwBannerButtonStyle)0; }
+
+// Whether the headers this was compiled with are at least major.minor.
+static inline int cadw_adw_built_with(guint major, guint minor) {
+    return ADW_MAJOR_VERSION > major || (ADW_MAJOR_VERSION == major && ADW_MINOR_VERSION >= minor);
+}
 static inline guint cadw_adw_major_version(void) { return adw_get_major_version(); }
 static inline guint cadw_adw_minor_version(void) { return adw_get_minor_version(); }
 static inline guint cadw_adw_micro_version(void) { return adw_get_micro_version(); }

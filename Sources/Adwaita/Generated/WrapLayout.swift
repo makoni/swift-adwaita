@@ -30,8 +30,13 @@ public final class WrapLayout: LayoutManager {
     }
 
     /// Creates a new `WrapLayout`.
+    ///
+    /// - Precondition: `AdwaitaVersion.supports(1, 7)`. ``WrapBox`` has an
+    ///   initializer that returns `nil` instead.
     public init() {
-        let ptr = adw_wrap_layout_new()!
+        guard AdwaitaVersion.isAtLeast(1, 7), let ptr = adw_wrap_layout_new() else {
+            preconditionFailure("WrapLayout needs libadwaita 1.7; check AdwaitaVersion.supports(1, 7) first")
+        }
         super.init(raw: UnsafeMutableRawPointer(ptr))
     }
 

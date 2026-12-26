@@ -66,12 +66,16 @@ public class PreferencesGroup: Widget {
     }
 
     /// Whether each row in the group is visually separated with individual frames.
+    /// - Note: Before libadwaita 1.6 this is `false` and setting it does nothing.
     /// - Since: libadwaita 1.6
     public var separateRows: Bool {
         get {
-            adw_preferences_group_get_separate_rows(castedPointer() as UnsafeMutablePointer<AdwPreferencesGroup>) != 0
+            guard AdwaitaVersion.isAtLeast(1, 6) else { return false }
+            return adw_preferences_group_get_separate_rows(castedPointer() as UnsafeMutablePointer<AdwPreferencesGroup>)
+                != 0
         }
         set {
+            guard AdwaitaVersion.isAtLeast(1, 6) else { return }
             adw_preferences_group_set_separate_rows(
                 castedPointer() as UnsafeMutablePointer<AdwPreferencesGroup>,
                 newValue ? 1 : 0

@@ -126,10 +126,15 @@ public class AlertDialog: Dialog {
     }
 
     /// Whether to use a wider layout with the heading and body side by side.
+    /// - Note: Before libadwaita 1.6 this is `false` and setting it does nothing.
     /// - Since: libadwaita 1.6
     public var preferWideLayout: Bool {
-        get { adw_alert_dialog_get_prefer_wide_layout(castedPointer() as UnsafeMutablePointer<AdwAlertDialog>) != 0 }
+        get {
+            guard AdwaitaVersion.isAtLeast(1, 6) else { return false }
+            return adw_alert_dialog_get_prefer_wide_layout(castedPointer() as UnsafeMutablePointer<AdwAlertDialog>) != 0
+        }
         set {
+            guard AdwaitaVersion.isAtLeast(1, 6) else { return }
             adw_alert_dialog_set_prefer_wide_layout(
                 castedPointer() as UnsafeMutablePointer<AdwAlertDialog>,
                 newValue ? 1 : 0

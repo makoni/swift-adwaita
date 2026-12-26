@@ -39,8 +39,7 @@ public final class ShortcutsItem: GObjectRef {
     ///
     /// - Note: Requires libadwaita 1.8+. Returns `nil` on older versions.
     public init?(title: String, accelerator: String) {
-        guard AdwaitaVersion.isAtLeast(1, 8) else { return nil }
-        let ptr = adw_shortcuts_item_new(title, accelerator)!
+        guard AdwaitaVersion.isAtLeast(1, 8), let ptr = adw_shortcuts_item_new(title, accelerator) else { return nil }
         super.init(raw: UnsafeMutableRawPointer(ptr))
     }
 
@@ -48,8 +47,9 @@ public final class ShortcutsItem: GObjectRef {
     ///
     /// - Note: Requires libadwaita 1.8+. Returns `nil` on older versions.
     public static func newFromAction(title: String, actionName: String) -> ShortcutsItem? {
-        guard AdwaitaVersion.isAtLeast(1, 8) else { return nil }
-        let ptr = adw_shortcuts_item_new_from_action(title, actionName)!
+        guard AdwaitaVersion.isAtLeast(1, 8), let ptr = adw_shortcuts_item_new_from_action(title, actionName) else {
+            return nil
+        }
         return ShortcutsItem(raw: UnsafeMutableRawPointer(ptr))
     }
 

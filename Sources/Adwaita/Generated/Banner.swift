@@ -57,10 +57,17 @@ public final class Banner: Widget {
     }
 
     /// The visual style of the action button (e.g. flat, raised, suggested).
+    /// - Note: Before libadwaita 1.7 this is the default style and setting it does nothing.
     /// - Since: libadwaita 1.7
     public var buttonStyle: AdwBannerButtonStyle {
-        get { adw_banner_get_button_style(opaquePointer) }
-        set { adw_banner_set_button_style(opaquePointer, newValue) }
+        get {
+            guard AdwaitaVersion.isAtLeast(1, 7) else { return cadw_banner_button_style_default() }
+            return adw_banner_get_button_style(opaquePointer)
+        }
+        set {
+            guard AdwaitaVersion.isAtLeast(1, 7) else { return }
+            adw_banner_set_button_style(opaquePointer, newValue)
+        }
     }
 
     /// Whether the banner is currently visible.

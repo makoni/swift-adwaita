@@ -27,8 +27,7 @@ public final class WrapBox: Widget, Container {
     ///
     /// - Note: Requires libadwaita 1.7+. Returns `nil` on older versions.
     public init?() {
-        guard AdwaitaVersion.isAtLeast(1, 7) else { return nil }
-        let ptr = adw_wrap_box_new()!
+        guard AdwaitaVersion.isAtLeast(1, 7), let ptr = adw_wrap_box_new() else { return nil }
         super.init(raw: UnsafeMutableRawPointer(ptr))
     }
 

@@ -42,9 +42,11 @@ import GObjectSupport
 public final class StyleManager: GObjectRef {
 
     /// The system accent color chosen by the user in desktop settings (read-only).
+    /// - Note: Before libadwaita 1.6 this is blue.
     /// - Since: libadwaita 1.6
     public var accentColor: AdwAccentColor {
-        adw_style_manager_get_accent_color(opaquePointer)
+        guard AdwaitaVersion.isAtLeast(1, 6) else { return cadw_accent_color_default() }
+        return adw_style_manager_get_accent_color(opaquePointer)
     }
 
     /// The requested color scheme for the application (e.g. force dark, prefer light, or follow system).
@@ -59,9 +61,11 @@ public final class StyleManager: GObjectRef {
     }
 
     /// The system default document font name, e.g. `"Sans 11"` (read-only).
+    /// - Note: Before libadwaita 1.7 this is `"Sans 11"`.
     /// - Since: libadwaita 1.7
     public var documentFontName: String {
-        String(cString: adw_style_manager_get_document_font_name(opaquePointer))
+        guard AdwaitaVersion.isAtLeast(1, 7) else { return "Sans 11" }
+        return String(cString: adw_style_manager_get_document_font_name(opaquePointer))
     }
 
     /// Whether the system high-contrast mode is active (read-only).
@@ -70,15 +74,19 @@ public final class StyleManager: GObjectRef {
     }
 
     /// The system default monospace font name, e.g. `"Monospace 11"` (read-only).
+    /// - Note: Before libadwaita 1.7 this is `"Monospace 11"`.
     /// - Since: libadwaita 1.7
     public var monospaceFontName: String {
-        String(cString: adw_style_manager_get_monospace_font_name(opaquePointer))
+        guard AdwaitaVersion.isAtLeast(1, 7) else { return "Monospace 11" }
+        return String(cString: adw_style_manager_get_monospace_font_name(opaquePointer))
     }
 
     /// Whether the operating system supports user-configurable accent colors (read-only).
+    /// - Note: Before libadwaita 1.6 this is `false`.
     /// - Since: libadwaita 1.6
     public var systemSupportsAccentColors: Bool {
-        adw_style_manager_get_system_supports_accent_colors(opaquePointer) != 0
+        guard AdwaitaVersion.isAtLeast(1, 6) else { return false }
+        return adw_style_manager_get_system_supports_accent_colors(opaquePointer) != 0
     }
 
     /// Whether the operating system supports color scheme preferences such as dark mode (read-only).
