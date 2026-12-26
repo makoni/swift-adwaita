@@ -40,6 +40,9 @@ public final class DragSource: GObjectRef {
     }
 
     /// Cancels the current drag operation.
+    ///
+    /// GTK reports the cancellation to this source only. If the user then lets go
+    /// over a drop target, the target still receives the drop.
     public func dragCancel() {
         gtk_drag_source_drag_cancel(opaquePointer)
     }

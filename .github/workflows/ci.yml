@@ -34,7 +34,7 @@ jobs:
       - name: Install system dependencies
         run: |
           apt-get update
-          apt-get install -y libadwaita-1-dev libgtksourceview-5-dev libwebkitgtk-6.0-dev xvfb gettext locales
+          apt-get install -y libadwaita-1-dev libgtksourceview-5-dev libwebkitgtk-6.0-dev xvfb libxtst6 gettext locales
           # gettext ignores LANGUAGE while LC_MESSAGES names the C locale, and
           # the image generates none other, so the localization tests cannot
           # select a catalogue without this.
@@ -86,7 +86,7 @@ jobs:
       - name: Install system dependencies
         run: |
           apt-get update
-          apt-get install -y libadwaita-1-dev libgtksourceview-5-dev libwebkitgtk-6.0-dev xvfb gettext locales
+          apt-get install -y libadwaita-1-dev libgtksourceview-5-dev libwebkitgtk-6.0-dev xvfb libxtst6 gettext locales
           locale-gen en_US.UTF-8
 
       - name: Checkout

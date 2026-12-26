@@ -12,10 +12,10 @@ Thank you for your interest in contributing! This guide covers how to set up the
 
 ```bash
 # Ubuntu/Debian
-sudo apt install libadwaita-1-dev libgtksourceview-5-dev xvfb
+sudo apt install libadwaita-1-dev libgtksourceview-5-dev xvfb libxtst6
 
 # Fedora
-sudo dnf install libadwaita-devel gtksourceview5-devel xorg-x11-server-Xvfb
+sudo dnf install libadwaita-devel gtksourceview5-devel xorg-x11-server-Xvfb libXtst
 
 # macOS (Homebrew) — adwaita-icon-theme is required, Homebrew does
 # not pull it in transitively and HeaderBar / Banner / dialog icons
