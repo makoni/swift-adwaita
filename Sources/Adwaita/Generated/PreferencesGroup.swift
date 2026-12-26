@@ -104,10 +104,14 @@ public class PreferencesGroup: Widget {
     ///
     /// - Parameter index: The zero-based index of the row to retrieve.
     /// - Returns: The widget at the specified index, or `nil` if the index is out of bounds.
+    /// - Note: Before libadwaita 1.8 this returns `nil`.
     @discardableResult
     public func getRow(_ index: Int) -> Widget? {
-        adw_preferences_group_get_row(castedPointer() as UnsafeMutablePointer<AdwPreferencesGroup>, UInt32(index))
-            .map { Widget(borrowing: UnsafeMutableRawPointer($0)) }
+        guard AdwaitaVersion.isAtLeast(1, 8) else { return nil }
+        return adw_preferences_group_get_row(
+            castedPointer() as UnsafeMutablePointer<AdwPreferencesGroup>, UInt32(index)
+        )
+        .map { Widget(borrowing: UnsafeMutableRawPointer($0)) }
     }
 
     /// Removes a child widget from the group.

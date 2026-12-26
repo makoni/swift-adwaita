@@ -142,10 +142,15 @@ public class PreferencesPage: Widget {
     }
 
     /// Returns the preferences group at the given index.
+    ///
+    /// - Note: Before libadwaita 1.8 this returns `nil`.
     @discardableResult
     public func getGroup(_ index: Int) -> PreferencesGroup? {
-        adw_preferences_page_get_group(castedPointer() as UnsafeMutablePointer<AdwPreferencesPage>, UInt32(index))
-            .map { PreferencesGroup(borrowing: UnsafeMutableRawPointer($0)) }
+        guard AdwaitaVersion.isAtLeast(1, 8) else { return nil }
+        return adw_preferences_page_get_group(
+            castedPointer() as UnsafeMutablePointer<AdwPreferencesPage>, UInt32(index)
+        )
+        .map { PreferencesGroup(borrowing: UnsafeMutableRawPointer($0)) }
     }
 
     /// Scrolls the page content back to the top.
