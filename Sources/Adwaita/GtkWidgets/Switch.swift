@@ -10,9 +10,8 @@ import GObjectSupport
 ///
 /// ```swift
 /// let toggle = Switch(active: false)
-/// toggle.onActiveChanged { [weak toggle] in
-///     guard let toggle else { return }
-///     print("Switch is now: \(toggle.active ? "ON" : "OFF")")
+/// toggle.onActiveChanged { isActive in
+///     print("Switch is now: \(isActive ? "ON" : "OFF")")
 /// }
 /// ```
 @MainActor
@@ -48,5 +47,17 @@ public final class Switch: Widget {
     @discardableResult
     public func onActiveChanged(_ handler: @escaping @MainActor () -> Void) -> SignalConnection {
         SignalHelper.onNotify(self, property: .active, handler: handler)
+    }
+
+    /// Calls the handler with the new state when the switch changes.
+    ///
+    /// - Parameter handler: Receives `true` if the switch is now active.
+    /// - Returns: A `SignalConnection` that can be used to disconnect the handler.
+    @discardableResult
+    public func onActiveChanged(_ handler: @escaping @MainActor (Bool) -> Void) -> SignalConnection {
+        onActiveChanged { [weak self] in
+            guard let self else { return }
+            handler(active)
+        }
     }
 }

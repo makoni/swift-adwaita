@@ -67,11 +67,23 @@ public final class ToggleGroup: Widget {
         super.init(raw: UnsafeMutableRawPointer(ptr))
     }
 
-    /// The zero-based index of the currently active toggle.
+    /// The zero-based index of the currently active toggle, or
+    /// `GTK_INVALID_LIST_POSITION` if there is none. See ``activeIndex``.
     /// - Since: libadwaita 1.7
     public var active: Int {
         get { Int(adw_toggle_group_get_active(opaquePointer)) }
         set { adw_toggle_group_set_active(opaquePointer, UInt32(newValue)) }
+    }
+
+    /// The zero-based index of the active toggle, or `nil` if no toggle is active.
+    ///
+    /// Set it to `nil` to clear the selection.
+    public var activeIndex: Int? {
+        get {
+            let index = adw_toggle_group_get_active(opaquePointer)
+            return index == GTK_INVALID_LIST_POSITION ? nil : Int(index)
+        }
+        set { adw_toggle_group_set_active(opaquePointer, newValue.map { UInt32($0) } ?? GTK_INVALID_LIST_POSITION) }
     }
 
     /// The name of the currently active toggle, or `nil` if no toggle is active.

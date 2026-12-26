@@ -387,6 +387,10 @@ open class Widget: GObjectRef, @preconcurrency CustomDebugStringConvertible {
     /// - Important: The caller must ensure the widget is actually the given type.
     ///   Passing a wrong type will trigger a fatal error in debug builds.
     public func cast<T: Widget>(_ type: T.Type) -> T {
+        assert(
+            isInstance(of: T.gtkType),
+            "cast(\(T.self).self) on a \(String(cString: g_type_name_from_instance(pointer.assumingMemoryBound(to: GTypeInstance.self))))"
+        )
         g_object_ref(pointer)
         return T(raw: pointer)
     }

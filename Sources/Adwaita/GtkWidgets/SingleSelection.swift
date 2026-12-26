@@ -56,6 +56,19 @@ public final class SingleSelection: GObjectRef, SelectionModelConvertible {
         set { gtk_single_selection_set_selected(opaquePointer, UInt32(newValue)) }
     }
 
+    /// The index of the selected item, or `nil` if nothing is selected.
+    ///
+    /// Set it to `nil` to clear the selection.
+    public var selectedIndex: Int? {
+        get {
+            let index = gtk_single_selection_get_selected(opaquePointer)
+            return index == GTK_INVALID_LIST_POSITION ? nil : Int(index)
+        }
+        set {
+            gtk_single_selection_set_selected(opaquePointer, newValue.map { UInt32($0) } ?? GTK_INVALID_LIST_POSITION)
+        }
+    }
+
     /// Whether the user can unselect the current item.
     public var canUnselect: Bool {
         get { gtk_single_selection_get_can_unselect(opaquePointer) != 0 }

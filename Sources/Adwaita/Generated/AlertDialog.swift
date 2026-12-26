@@ -17,7 +17,7 @@ import GObjectSupport
 ///                          body: "This action cannot be undone.")
 /// dialog.addResponse("cancel", label: "Cancel")
 /// dialog.addResponse("delete", label: "Delete")
-/// dialog.setResponseAppearance("delete", appearance: ADW_RESPONSE_DESTRUCTIVE)
+/// dialog.setResponseAppearance("delete", appearance: .destructive)
 /// dialog.defaultResponse = "cancel"
 /// dialog.closeResponse = "cancel"
 ///
@@ -145,10 +145,67 @@ public class AlertDialog: Dialog {
         adw_alert_dialog_add_response(castedPointer() as UnsafeMutablePointer<AdwAlertDialog>, id, label)
     }
 
+    /// Adds a response button with an appearance to the dialog.
+    ///
+    /// - Parameter id: A unique string identifier for the response (e.g. `"delete"`).
+    /// - Parameter label: The label displayed on the button.
+    /// - Parameter appearance: The style of the button, e.g. `.destructive`.
+    public func addResponse(_ id: String, label: String, appearance: AdwResponseAppearance) {
+        addResponse(id, label: label)
+        setResponseAppearance(id, appearance: appearance)
+    }
+
+    /// Presents the dialog and returns the ID of the response the user chose.
+    ///
+    /// Closing the dialog in another way, such as with Escape, returns
+    /// ``closeResponse``.
+    ///
+    /// ```swift
+    /// let dialog = AlertDialog(heading: "Delete File?", body: "This cannot be undone.")
+    /// dialog.addResponse("cancel", label: "Cancel")
+    /// dialog.addResponse("delete", label: "Delete", appearance: .destructive)
+    /// dialog.closeResponse = "cancel"
+    ///
+    /// Task {
+    ///     if await dialog.choose(parent: window) == "delete" {
+    ///         // perform deletion
+    ///     }
+    /// }
+    /// ```
+    ///
+    /// - Parameter parent: A widget in the window to show the dialog in.
+    public func choose(parent: Widget?) async -> String {
+        await withCheckedContinuation { continuation in
+            choose(parent: parent) { continuation.resume(returning: $0) }
+        }
+    }
+
+    /// Presents the dialog and calls the handler with the ID of the response the
+    /// user chose, once.
+    public func choose(parent: Widget?, completion: @escaping @MainActor (String) -> Void) {
+        adw_alert_dialog_choose(
+            castedPointer() as UnsafeMutablePointer<AdwAlertDialog>,
+            parent?.widgetPointer,
+            nil,
+            { source, result, userData in
+                let box = DialogAsyncSupport.takeBox(
+                    userData,
+                    as: (@MainActor (String) -> Void).self,
+                    context: #function
+                )
+                guard let source, let result else { return }
+                let dialog = UnsafeMutableRawPointer(source).assumingMemoryBound(to: AdwAlertDialog.self)
+                let response = String(cString: adw_alert_dialog_choose_finish(dialog, result))
+                MainActor.assumeIsolated { box.closure(response) }
+            },
+            DialogAsyncSupport.retainBox(completion)
+        )
+    }
+
     /// Returns the visual appearance of a response button.
     ///
     /// - Parameter response: The response ID to query.
-    /// - Returns: The appearance style (e.g. `ADW_RESPONSE_DESTRUCTIVE`).
+    /// - Returns: The appearance style (e.g. `.destructive`).
     @discardableResult
     public func getResponseAppearance(_ response: String) -> AdwResponseAppearance {
         adw_alert_dialog_get_response_appearance(castedPointer() as UnsafeMutablePointer<AdwAlertDialog>, response)
@@ -192,8 +249,8 @@ public class AlertDialog: Dialog {
 
     /// Sets the visual appearance of a response button.
     ///
-    /// Use `ADW_RESPONSE_DESTRUCTIVE` for dangerous actions or
-    /// `ADW_RESPONSE_SUGGESTED` for the recommended action.
+    /// Use `.destructive` for dangerous actions or
+    /// `.suggested` for the recommended action.
     ///
     /// - Parameter response: The response ID to style.
     /// - Parameter appearance: The appearance to apply.

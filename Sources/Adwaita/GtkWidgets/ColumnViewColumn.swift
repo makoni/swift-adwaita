@@ -13,7 +13,7 @@ import GObjectSupport
 /// let factory = SignalListItemFactory()
 /// factory.onSetup { listItem in listItem.child = Label("") }
 /// factory.onBind { listItem in
-///     (listItem.child as? Label)?.text = data[listItem.position].name
+///     listItem.child?.tryCast(Label.self)?.text = data[listItem.position].name
 /// }
 ///
 /// let column = ColumnViewColumn(title: "Name", factory: factory)

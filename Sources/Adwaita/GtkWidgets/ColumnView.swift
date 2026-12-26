@@ -23,14 +23,14 @@ import GObjectSupport
 /// nameFactory.onSetup { listItem in listItem.child = Label("") }
 /// nameFactory.onBind { listItem in
 ///     let file = files[listItem.position]
-///     (listItem.child as? Label)?.text = file.name
+///     listItem.child?.tryCast(Label.self)?.text = file.name
 /// }
 ///
 /// let sizeFactory = SignalListItemFactory()
 /// sizeFactory.onSetup { listItem in listItem.child = Label("") }
 /// sizeFactory.onBind { listItem in
 ///     let file = files[listItem.position]
-///     (listItem.child as? Label)?.text = "\(file.size) bytes"
+///     listItem.child?.tryCast(Label.self)?.text = "\(file.size) bytes"
 /// }
 ///
 /// // 4. Columns + Selection + View

@@ -102,4 +102,16 @@ public final class CheckButton: Widget {
     public func onToggled(_ handler: @escaping @MainActor () -> Void) -> SignalConnection {
         SignalHelper.connect(self, signal: .toggled, handler: handler)
     }
+
+    /// Calls the handler with the new state when the check button changes.
+    ///
+    /// - Parameter handler: Receives `true` if the check button is now active.
+    /// - Returns: A `SignalConnection` that can be used to disconnect the handler.
+    @discardableResult
+    public func onToggled(_ handler: @escaping @MainActor (Bool) -> Void) -> SignalConnection {
+        onToggled { [weak self] in
+            guard let self else { return }
+            handler(active)
+        }
+    }
 }
