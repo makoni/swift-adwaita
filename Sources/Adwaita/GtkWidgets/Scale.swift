@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Sergey Armodin
 
 import CAdwaita
+import Foundation
 import GObjectSupport
 
 /// A slider widget for selecting a value from a range.
@@ -20,8 +21,15 @@ public final class Scale: Widget {
         max: Double = 100,
         step: Double = 1
     ) {
-        let ptr = gtk_scale_new_with_range(orientation, min, max, step)!
+        // gtk_scale_new_with_range returns NULL for an empty range or a zero
+        // step, which an app can legitimately have (media of zero length).
+        // Its digits and page increment are reproduced here.
+        let adjustment = gtk_adjustment_new(min, min, max, step, 10 * step, 0)
+        let ptr = gtk_scale_new(orientation, adjustment)!
         super.init(raw: UnsafeMutableRawPointer(ptr))
+        let stepSize = abs(step)
+        let digits = stepSize >= 1 || stepSize == 0 ? 0 : Swift.min(5, abs(Int(log10(stepSize).rounded(.down))))
+        gtk_scale_set_digits(scalePointer, Int32(digits))
     }
 
     required init(raw pointer: UnsafeMutableRawPointer) {

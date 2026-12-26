@@ -76,16 +76,19 @@ public final class Toggle: GObjectRef {
     }
 
     /// A unique string identifier for this toggle, used for lookup within a ``ToggleGroup``.
+    ///
+    /// Empty while no name is set.
+    ///
     /// - Since: libadwaita 1.7
     public var name: String {
-        get { String(cString: adw_toggle_get_name(opaquePointer)) }
+        get { adw_toggle_get_name(opaquePointer).map { String(cString: $0) } ?? "" }
         set { adw_toggle_set_name(opaquePointer, newValue) }
     }
 
     /// The tooltip text shown when the user hovers over the toggle.
     /// - Since: libadwaita 1.7
     public var tooltip: String {
-        get { String(cString: adw_toggle_get_tooltip(opaquePointer)) }
+        get { adw_toggle_get_tooltip(opaquePointer).map { String(cString: $0) } ?? "" }
         set { adw_toggle_set_tooltip(opaquePointer, newValue) }
     }
 

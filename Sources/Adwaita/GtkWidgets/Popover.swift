@@ -92,6 +92,9 @@ public final class Popover: Widget {
         if let x, let y {
             var rect = GdkRectangle(x: Int32(x), y: Int32(y), width: Int32(width), height: Int32(height))
             gtk_popover_set_pointing_to(castedPointer(), &rect)
+        } else {
+            // Forget the point of an earlier presentation.
+            gtk_popover_set_pointing_to(castedPointer(), nil)
         }
         return popup()
     }

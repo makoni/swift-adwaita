@@ -119,14 +119,32 @@ public final class ScrolledWindow: Widget {
     /// timed animation. When `preserveFocus` is `false`, the target child is
     /// asked to grab keyboard focus after scrolling.
     public func scrollChildIntoView(_ child: Widget, preserveFocus: Bool = true, animate: Bool = false) {
-        guard let content = self.child, !child.isSame(as: content), isDescendant(child, of: content) else { return }
+        guard let scrollable = self.child, !child.isSame(as: scrollable), isDescendant(child, of: scrollable)
+        else { return }
+
+        // The adjustment's value is a position in the content. A widget that
+        // does not scroll itself sits in a GtkViewport, and its own
+        // coordinates are the content's (less its margin). A widget that
+        // does, such as a list view, places its children relative to the
+        // visible area, so the scrolled distance has to be added back.
+        let reference: UnsafeMutablePointer<GtkWidget>
+        let contentOffset: Double
+        if scrollable.isInstance(of: gtk_viewport_get_type()),
+            let content = gtk_viewport_get_child(scrollable.opaquePointer)
+        {
+            reference = content
+            contentOffset = Double(gtk_widget_get_margin_top(content))
+        } else {
+            reference = scrollable.widgetPointer
+            contentOffset = verticalAdjustment.value
+        }
 
         var bounds = graphene_rect_t()
-        guard gtk_widget_compute_bounds(child.widgetPointer, content.widgetPointer, &bounds) != 0 else { return }
+        guard gtk_widget_compute_bounds(child.widgetPointer, reference, &bounds) != 0 else { return }
         guard bounds.size.height > 0 else { return }
 
         revealVerticalBounds(
-            childTop: Double(bounds.origin.y),
+            childTop: Double(bounds.origin.y) + contentOffset,
             childHeight: Double(bounds.size.height),
             preserveFocus: preserveFocus,
             animate: animate,

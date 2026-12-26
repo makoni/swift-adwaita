@@ -365,12 +365,11 @@ open class Widget: GObjectRef, @preconcurrency CustomDebugStringConvertible {
     }
 
     /// Calls a closure for each direct child widget.
+    ///
+    /// Visits the children present when the call starts, so the closure may
+    /// remove them.
     public func forEachChild(_ body: (Widget) -> Void) {
-        var child = gtk_widget_get_first_child(widgetPointer)
-        while let ptr = child {
-            body(Widget(borrowing: UnsafeMutableRawPointer(ptr)))
-            child = gtk_widget_get_next_sibling(ptr)
-        }
+        children().forEach(body)
     }
 
     /// Re-wraps this widget's pointer as a specific subclass.
@@ -854,4 +853,16 @@ extension Widget {
         }
         return result
     }
+}
+
+/// The window to pass to GTK as a dialog's parent: `widget` itself if it is a
+/// window, otherwise the window it is in. GTK reads the pointer as a
+/// `GtkWindow` whatever it is, so any other widget would crash it.
+@MainActor
+func transientParentPointer(_ widget: Widget?) -> UnsafeMutablePointer<CAdwaita.GtkWindow>? {
+    guard let widget, let root = gtk_widget_get_root(widget.widgetPointer) else { return nil }
+    let pointer = UnsafeMutableRawPointer(root)
+    let isWindow = g_type_check_instance_is_a(
+        pointer.assumingMemoryBound(to: GTypeInstance.self), gtk_window_get_type())
+    return isWindow != 0 ? pointer.assumingMemoryBound(to: CAdwaita.GtkWindow.self) : nil
 }

@@ -120,7 +120,7 @@ public final class FlowBox: Widget, Container {
     /// - Returns: A `SignalConnection` that can be used to disconnect the handler.
     @discardableResult
     public func onChildActivated(_ handler: @escaping @MainActor () -> Void) -> SignalConnection {
-        SignalHelper.connect(self, signal: .childActivated, handler: handler)
+        SignalHelper.connectPointer(self, signal: .childActivated) { _ in handler() }
     }
 
     /// Emitted when the selection changes.

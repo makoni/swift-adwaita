@@ -95,8 +95,8 @@ public final class Label: Widget {
             return wrapped
         }
         set {
-            let current = gtk_label_get_attributes(opaquePointer)
-            guard current != newValue?.pointer else { return }
+            // No early return for the same list: it is mutable, and only this
+            // call makes the label lay itself out with the added attributes.
             gtk_label_set_attributes(opaquePointer, newValue?.pointer)
             // Invariant: pointer identity stays stable unless the setter swaps it.
             cachedAttributes = newValue

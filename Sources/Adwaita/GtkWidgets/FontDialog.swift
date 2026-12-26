@@ -60,7 +60,7 @@ public final class FontDialog: GObjectRef {
                     }
                 gtk_font_dialog_choose_font(
                     self.opaquePointer,
-                    parent.map { cadw_cast_window($0.pointer) },
+                    transientParentPointer(parent),
                     initialDesc,
                     nil,
                     { source, result, userData in
@@ -94,7 +94,7 @@ public final class FontDialog: GObjectRef {
             }
         gtk_font_dialog_choose_font(
             opaquePointer,
-            parent.map { cadw_cast_window($0.pointer) },
+            transientParentPointer(parent),
             initialDesc,
             nil,
             { source, result, userData in

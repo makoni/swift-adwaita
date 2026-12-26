@@ -115,6 +115,9 @@ public final class PopoverMenu: Widget {
         attachPopover(self, to: parent)
         if let x, let y {
             setPointingTo(x: x, y: y, width: width, height: height)
+        } else {
+            // Forget the point of an earlier presentation.
+            gtk_popover_set_pointing_to(castedPointer(), nil)
         }
         return popup()
     }

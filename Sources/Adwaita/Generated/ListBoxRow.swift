@@ -54,7 +54,7 @@ public class ListBoxRow: Widget {
 
     /// Whether this row is selected.
     public var isSelected: Bool {
-        gtk_list_box_row_get_selectable(castedPointer() as UnsafeMutablePointer<GtkListBoxRow>) != 0
+        gtk_list_box_row_is_selected(castedPointer() as UnsafeMutablePointer<GtkListBoxRow>) != 0
     }
 
     /// The child widget.

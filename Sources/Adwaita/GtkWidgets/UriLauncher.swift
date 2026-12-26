@@ -54,9 +54,9 @@ public final class UriLauncher: GObjectRef {
 
     /// Launches the URI asynchronously (fire and forget).
     ///
-    /// - Parameter parent: An optional parent widget for positioning dialogs.
+    /// - Parameter parent: The window dialogs belong to, or a widget in it.
     public func launch(parent: Widget? = nil) {
-        let parentPtr = parent?.pointer.assumingMemoryBound(to: CAdwaita.GtkWindow.self)
+        let parentPtr = transientParentPointer(parent)
         gtk_uri_launcher_launch(opaquePointer, parentPtr, nil, nil, nil)
     }
 
@@ -69,14 +69,14 @@ public final class UriLauncher: GObjectRef {
     /// execute.
     ///
     /// - Parameters:
-    ///   - parent: An optional parent widget for positioning dialogs.
+    ///   - parent: The window dialogs belong to, or a widget in it.
     ///   - completion: Called on the main actor with `true` on success.
     public func launch(
         parent: Widget? = nil,
         completion: @escaping @MainActor (Bool) -> Void
     ) {
         let box = Unmanaged.passRetained(UriAsyncBox(completion)).toOpaque()
-        let parentPtr = parent?.pointer.assumingMemoryBound(to: CAdwaita.GtkWindow.self)
+        let parentPtr = transientParentPointer(parent)
         gtk_uri_launcher_launch(
             opaquePointer,
             parentPtr,
@@ -108,12 +108,12 @@ public final class UriLauncher: GObjectRef {
     /// > `DispatchQueue.main`, which GLib does not drain. The `async` form
     /// > is intended for tests and non-GTK contexts.
     ///
-    /// - Parameter parent: An optional parent widget for positioning dialogs.
+    /// - Parameter parent: The window dialogs belong to, or a widget in it.
     /// - Returns: `true` if the URI was launched successfully.
     public func launch(parent: Widget? = nil) async -> Bool {
         await withCheckedContinuation { continuation in
             let box = Unmanaged.passRetained(UriAsyncBox(continuation)).toOpaque()
-            let parentPtr = parent?.pointer.assumingMemoryBound(to: CAdwaita.GtkWindow.self)
+            let parentPtr = transientParentPointer(parent)
             gtk_uri_launcher_launch(
                 opaquePointer,
                 parentPtr,

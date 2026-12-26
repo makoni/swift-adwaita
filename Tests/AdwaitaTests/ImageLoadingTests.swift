@@ -293,6 +293,28 @@ extension SerializedLifecycleSuites {
             #expect(secondPaintable != nil)
             #expect(firstPaintable != secondPaintable)
         }
+
+        @Test @MainActor func animatedImagePlayerAdvanceFrameShowsTheNextFrame() throws {
+            ensureAdwInit()
+            let url = Self.writeFixture(Self.animatedGIFBytes, suffix: ".gif")
+            defer { try? FileManager.default.removeItem(at: url) }
+
+            let picture = Picture()
+            let player = try #require(try AnimatedImagePlayer(contentsOf: url, displayedBy: picture))
+            func pixels() throws -> [UInt8] {
+                let paintable = try #require(gtk_picture_get_paintable(OpaquePointer(picture.pointer)))
+                var bytes = [UInt8](repeating: 0, count: 2 * 2 * 4)
+                gdk_texture_download(paintable, &bytes, 8)
+                return bytes
+            }
+
+            let first = try pixels()
+            player.advanceFrame()
+            let second = try pixels()
+            #expect(second != first)
+            player.advanceFrame()
+            #expect(try pixels() == first, "the two-frame animation loops")
+        }
     }
 }
 #endif

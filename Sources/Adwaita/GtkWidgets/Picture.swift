@@ -267,7 +267,14 @@ public final class Texture: GObjectRef {
     ///   - data: Raw RGBA pixel data.
     ///   - width: The width in pixels.
     ///   - height: The height in pixels.
+    /// - Precondition: `width` and `height` are positive and `data` holds at
+    ///   least `width * height * 4` bytes.
     public init(rgbaData data: [UInt8], width: Int, height: Int) {
+        precondition(width > 0 && height > 0, "Texture size must be positive, got \(width)x\(height)")
+        precondition(
+            data.count >= width * height * 4,
+            "RGBA data for \(width)x\(height) needs \(width * height * 4) bytes, got \(data.count)"
+        )
         let bytes = g_bytes_new(data, gsize(data.count))!
         let ptr = gdk_memory_texture_new(
             Int32(width), Int32(height),

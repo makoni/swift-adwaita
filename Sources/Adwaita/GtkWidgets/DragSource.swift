@@ -83,7 +83,8 @@ public final class DragSource: GObjectRef {
     /// - Returns: A `SignalConnection` that can be used to disconnect the handler.
     @discardableResult
     public func onDragEnd(_ handler: @escaping @MainActor () -> Void) -> SignalConnection {
-        SignalHelper.connectPointer(self, signal: .dragEnd) { _ in handler() }
+        // drag-end also passes `gboolean delete_data` after the GdkDrag.
+        SignalHelper.connectPointerInt(self, signal: .dragEnd) { _, _ in handler() }
     }
 
     /// Emitted when a drag is cancelled.
