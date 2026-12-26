@@ -26,6 +26,9 @@ modules:
     sources:
       - type: dir
         path: ..
+        # Products of a build outside the sandbox hold paths that don't exist in it.
+        skip:
+          - .build
     build-commands:
       - swift build -c release --product DemoApp --static-swift-stdlib
       - install -Dm755 .build/release/DemoApp /app/bin/DemoApp
