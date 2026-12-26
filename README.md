@@ -65,7 +65,7 @@ your app embeds a web view.
 ### Ubuntu/Debian
 
 ```bash
-sudo apt install libadwaita-1-dev libgtksourceview-5-dev xvfb
+sudo apt install libadwaita-1-dev libgtksourceview-5-dev xvfb libxtst6
 # Optional, only if you use WebView:
 sudo apt install libwebkitgtk-6.0-dev
 ```

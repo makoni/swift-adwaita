@@ -87,9 +87,15 @@ let package = Package(
             dependencies: ["Adwaita"],
             path: "Tests/MainLoopProbe"
         ),
+        // Drags with the pointer of an X server that AdwaitaTests starts for it.
+        .executableTarget(
+            name: "DragProbe",
+            dependencies: ["Adwaita"],
+            path: "Tests/DragProbe"
+        ),
         .testTarget(
             name: "AdwaitaTests",
-            dependencies: ["Adwaita", "MainLoopProbe"]
+            dependencies: ["Adwaita", "MainLoopProbe", "DragProbe"]
         ),
         .testTarget(
             name: "DemoAppLibTests",
