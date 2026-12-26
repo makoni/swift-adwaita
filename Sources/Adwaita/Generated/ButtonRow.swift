@@ -47,29 +47,43 @@ public final class ButtonRow: PreferencesRow {
 
     /// Creates a new `ButtonRow`.
     ///
-    /// - Note: Requires libadwaita 1.6+. Use ``isAvailable`` to check at runtime.
+    /// - Note: Requires libadwaita 1.6+. Without it, as ``isAvailable`` tells,
+    ///   this is a plain row whose icons can't be set.
     override public init() {
-        let ptr = adw_button_row_new() ?? adw_preferences_row_new()
+        let ptr = (Self.isAvailable ? adw_button_row_new() : nil) ?? adw_preferences_row_new()
         super.init(raw: UnsafeMutableRawPointer(ptr!))
     }
 
-    /// Whether `ButtonRow` is available on the running libadwaita version (1.6+).
+    /// Whether `ButtonRow` is available: both the installed libadwaita and the one
+    /// the app was built with are 1.6 or newer.
     public static var isAvailable: Bool {
-        AdwaitaVersion.isAtLeast(1, 6)
+        AdwaitaVersion.supports(1, 6)
     }
 
     /// The icon name displayed at the trailing edge of the row.
     /// - Since: libadwaita 1.6
     public var endIconName: String? {
-        get { adw_button_row_get_end_icon_name(opaquePointer).map { String(cString: $0) } }
-        set { adw_button_row_set_end_icon_name(opaquePointer, newValue) }
+        get {
+            guard Self.isAvailable else { return nil }
+            return adw_button_row_get_end_icon_name(opaquePointer).map { String(cString: $0) }
+        }
+        set {
+            guard Self.isAvailable else { return }
+            adw_button_row_set_end_icon_name(opaquePointer, newValue)
+        }
     }
 
     /// The icon name displayed at the leading edge of the row.
     /// - Since: libadwaita 1.6
     public var startIconName: String? {
-        get { adw_button_row_get_start_icon_name(opaquePointer).map { String(cString: $0) } }
-        set { adw_button_row_set_start_icon_name(opaquePointer, newValue) }
+        get {
+            guard Self.isAvailable else { return nil }
+            return adw_button_row_get_start_icon_name(opaquePointer).map { String(cString: $0) }
+        }
+        set {
+            guard Self.isAvailable else { return }
+            adw_button_row_set_start_icon_name(opaquePointer, newValue)
+        }
     }
 
     /// Emitted when the row is clicked or activated via keyboard.

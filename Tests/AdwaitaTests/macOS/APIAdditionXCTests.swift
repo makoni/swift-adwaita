@@ -153,6 +153,20 @@ final class APIAdditionXCTests: XCTestCase {
         XCTAssertTrue(abs(label.opacity - 0.25) < 0.01)
     }
 
+    // MARK: - Versions
+
+    @MainActor func test_supportsNeedsTheHeadersAndTheLibrary() {
+        ensureAdwInit()
+        XCTAssertTrue(AdwaitaVersion.supports(1, 5))
+        XCTAssertTrue(!AdwaitaVersion.supports(AdwaitaVersion.major, AdwaitaVersion.minor + 1))
+        XCTAssertTrue(!AdwaitaVersion.supports(99, 0))
+        // Newer classes exist exactly where they are supported.
+        XCTAssertTrue((Spinner() != nil) == AdwaitaVersion.supports(1, 6))
+        XCTAssertTrue((WrapBox() != nil) == AdwaitaVersion.supports(1, 7))
+        XCTAssertTrue(!StyleManager.default.documentFontName.isEmpty)
+        XCTAssertTrue(!StyleManager.default.monospaceFontName.isEmpty)
+    }
+
     // MARK: - Keys
 
     @MainActor func test_keyEventNamesTheKey() {

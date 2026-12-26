@@ -10,7 +10,7 @@ import CAdwaita
 /// libadwaita but deploying to a system with an older version.
 ///
 /// ```swift
-/// if AdwaitaVersion.isAtLeast(1, 6) {
+/// if AdwaitaVersion.supports(1, 6) {
 ///     // Use 1.6+ APIs safely
 /// }
 /// ```

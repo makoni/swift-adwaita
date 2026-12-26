@@ -171,6 +171,20 @@ struct APIAdditionTests {
         #expect(abs(label.opacity - 0.25) < 0.01)
     }
 
+    // MARK: - Versions
+
+    @Test @MainActor func supportsNeedsTheHeadersAndTheLibrary() {
+        ensureAdwInit()
+        #expect(AdwaitaVersion.supports(1, 5))
+        #expect(!AdwaitaVersion.supports(AdwaitaVersion.major, AdwaitaVersion.minor + 1))
+        #expect(!AdwaitaVersion.supports(99, 0))
+        // Newer classes exist exactly where they are supported.
+        #expect((Spinner() != nil) == AdwaitaVersion.supports(1, 6))
+        #expect((WrapBox() != nil) == AdwaitaVersion.supports(1, 7))
+        #expect(!StyleManager.default.documentFontName.isEmpty)
+        #expect(!StyleManager.default.monospaceFontName.isEmpty)
+    }
+
     // MARK: - Keys
 
     @Test @MainActor func keyEventNamesTheKey() {

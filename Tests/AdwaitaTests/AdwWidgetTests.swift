@@ -183,7 +183,7 @@ struct AdwWidgetTests {
 
     @Test @MainActor func alertDialogPreferWideLayout() {
         ensureAdwInit()
-        guard AdwaitaVersion.isAtLeast(1, 6) else { return }
+        guard AdwaitaVersion.supports(1, 6) else { return }
         let dialog = AlertDialog(heading: "Test", body: "Body")
         dialog.preferWideLayout = true
         #expect(dialog.preferWideLayout == true)
