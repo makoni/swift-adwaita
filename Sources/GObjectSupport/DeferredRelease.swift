@@ -5,11 +5,9 @@ import CAdwaita
 
 /// Schedules the release of a retained closure box on the next GLib main loop iteration.
 ///
-/// This **must** use `g_idle_add` rather than `Task { @MainActor }` because
-/// GTK applications run GLib's event loop, not Swift's dispatch main queue.
-/// A `Task { @MainActor }` would schedule work on `DispatchQueue.main` which
-/// is never drained inside `g_application_run`, causing the release to never
-/// execute and the closure box to leak.
+/// This uses `g_idle_add` rather than `Task { @MainActor }` because it also has
+/// to work in a GLib main loop that does not serve the main actor (see
+/// ``MainContext/serveMainActor()``), and from a thread that is exiting.
 public func scheduleDeferredBoxRelease(_ userData: UnsafeMutableRawPointer?) {
     guard let userData else { return }
     g_idle_add_full(

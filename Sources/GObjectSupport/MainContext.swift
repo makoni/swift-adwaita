@@ -8,18 +8,14 @@ public typealias SourceID = UInt32
 
 /// Helpers for scheduling work on the GLib main loop.
 ///
-/// GTK applications run GLib's event loop (`g_application_run`), **not**
-/// Swift's dispatch main queue.  `Task { @MainActor in … }` schedules on
-/// `DispatchQueue.main`, which is never drained inside the GLib loop —
-/// the task body simply never executes.
+/// `Application.run()` runs Swift's main actor from the GLib main loop, so in a
+/// GTK app `Task { @MainActor in … }`, `Task.sleep` and the `async` APIs work as
+/// they do anywhere else. An app that runs a GLib main loop of its own calls
+/// ``serveMainActor()`` once first.
 ///
-/// Use the methods on this enum instead:
-///
-/// | Instead of                         | Use                              |
-/// |------------------------------------|----------------------------------|
-/// | `Task { @MainActor in work() }`    | `MainContext.task { work() }`    |
-/// | `Task.sleep(for: .seconds(1))`     | `await MainContext.sleep(for: .seconds(1))` |
-/// | recurring `Task` + `Task.sleep`    | `MainContext.task(every: ...)`   |
+/// The methods here schedule through GLib itself. Use them for what a `Task`
+/// does not offer: a priority relative to GTK's own work, such as running once
+/// the loop is idle, or a repeating timer.
 ///
 /// All closures are `@MainActor`-isolated and run on the GLib main thread.
 @MainActor
@@ -27,7 +23,7 @@ public enum MainContext {
 
     /// A cancellable scheduled unit of work running on the GLib main loop.
     ///
-    /// This provides a Task-like API surface for GTK applications, but schedules
+    /// This provides a Task-like API surface for synchronous work, scheduled
     /// through GLib instead of `DispatchQueue.main`.
     @MainActor
     public final class Task {
@@ -91,6 +87,17 @@ public enum MainContext {
             self.sourceId = nil
             return cancelled
         }
+    }
+
+    /// Makes the GLib main loop run Swift's main actor, and with it everything
+    /// submitted to `DispatchQueue.main`.
+    ///
+    /// `Application.run()` does this. Call it yourself, on the main thread,
+    /// only when you run a GLib main loop without an `Application`; calling it
+    /// again does nothing. On macOS it is not needed, because GTK runs the
+    /// Cocoa event loop there.
+    public static func serveMainActor() {
+        MainQueueBridge.installIfNeeded()
     }
 
     /// Creates a one-shot task for the next GLib main loop iteration.

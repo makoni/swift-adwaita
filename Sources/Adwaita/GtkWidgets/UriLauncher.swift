@@ -62,11 +62,7 @@ public final class UriLauncher: GObjectRef {
 
     /// Launches the URI and reports success through a completion handler.
     ///
-    /// Callback-based counterpart to ``launch(parent:)->_``. Prefer this
-    /// form inside GTK applications: Swift's default main actor executor
-    /// is `DispatchQueue.main`, which the GLib main loop does not drain,
-    /// so `Task { @MainActor in await launch(parent:) }` bodies never
-    /// execute.
+    /// Callback-based counterpart to ``launch(parent:)->_``.
     ///
     /// - Parameters:
     ///   - parent: The window dialogs belong to, or a widget in it.
@@ -101,12 +97,6 @@ public final class UriLauncher: GObjectRef {
     }
 
     /// Launches the URI and returns whether it was successful.
-    ///
-    /// > Warning: Inside a GTK application use ``launch(parent:completion:)``.
-    /// > `Task { @MainActor in await launcher.launch(parent:) }` never runs
-    /// > under the GLib main loop — Swift's default main actor executor is
-    /// > `DispatchQueue.main`, which GLib does not drain. The `async` form
-    /// > is intended for tests and non-GTK contexts.
     ///
     /// - Parameter parent: The window dialogs belong to, or a widget in it.
     /// - Returns: `true` if the URI was launched successfully.

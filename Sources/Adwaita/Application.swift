@@ -78,10 +78,14 @@ public final class Application: GObjectRef {
     /// By default this forwards `CommandLine.arguments` to `g_application_run(...)`
     /// so GTK/GApplication can process file-open requests and other activation data.
     ///
+    /// While it runs, the GLib main loop also runs Swift's main actor, so
+    /// `Task { @MainActor in … }` and the `async` APIs work in signal handlers.
+    ///
     /// - Parameter arguments: Full process arguments, including argv[0].
     /// - Returns: The exit status.
     @discardableResult
     public func run(arguments: [String] = CommandLine.arguments) -> Int {
+        MainContext.serveMainActor()
         let gApp: UnsafeMutablePointer<GApplication> = castedPointer()
         var argv = arguments.map { strdup($0) }
         argv.append(nil)

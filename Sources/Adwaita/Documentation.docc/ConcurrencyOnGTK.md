@@ -1,44 +1,55 @@
 # Concurrency on GTK
 
-GTK apps run on GLib's main loop, not `DispatchQueue.main`.
+Use Swift tasks in a GTK app, and `MainContext` where GLib's scheduling matters.
 
-## The important rule
+## Tasks work inside signal handlers
 
-Do **not** schedule GTK work with `Task { @MainActor in ... }` inside a running
-GTK application. Swift's default main-actor executor uses the dispatch main
-queue, which GLib does not drain.
+A GTK app runs GLib's main loop, and Swift's main actor runs on the dispatch
+main queue. `Application.run()` connects the two, so main-actor tasks,
+`Task.sleep` and the `async` APIs work in signal handlers:
 
-Use `MainContext` instead.
+```swift
+exportButton.onClicked { [weak window, weak status] in
+    Task { @MainActor in
+        guard let path = try await FileDialog().save(parent: window) else { return }
+        await Task.detached { export(to: path) }.value
+        status?.text = "Exported"
+    }
+}
+```
 
-## One-shot UI work
+Widgets belong to the main actor. Do slow work in a detached task or an actor,
+and come back to touch them.
+
+If you run a GLib main loop without an ``Application``, call
+`MainContext.serveMainActor()` once, on the main thread, before you start it.
+
+> Note: The main queue runs one task at a time. A task that itself runs a
+> nested main loop holds the others up until it returns. `await` instead.
+
+## One-shot and delayed work
+
+`MainContext` schedules a closure through GLib. By default it runs once the loop
+is idle, after pending input and drawing:
 
 ```swift
 MainContext.task {
     statusLabel.text = "Saved"
 }
-```
 
-## Delayed work
-
-```swift
 MainContext.task(after: .seconds(1)) {
     banner.revealed = false
 }
 ```
 
-## Async code that needs a main-loop hop
-
-```swift
-let width = await MainContext.run {
-    content.measure(orientation: .horizontal, forSize: -1).natural
-}
-```
+The closure is synchronous. For code that awaits, use a `Task`.
 
 ## Repeating work
 
 ```swift
 MainContext.task(every: .milliseconds(250)) {
-    spinner.spinning
+    progress.pulse()
+    return stillLoading
 }
 ```
 
@@ -46,8 +57,7 @@ Return `true` to keep the task scheduled, `false` to stop it.
 
 ## Dialogs and async APIs
 
-Many wrappers expose both callback-based and `async` APIs. In GTK apps, run
-`async` dialog calls from `MainContext.task(priority:operation:)` so resumptions
-stay on the GLib-driven main loop.
+Dialogs, the clipboard and ``UriLauncher`` have an `async` form and a callback
+form. They do the same thing; pick whichever reads better.
 
 See <doc:WorkingWithDialogs> for concrete file-dialog patterns.

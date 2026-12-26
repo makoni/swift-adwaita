@@ -80,9 +80,16 @@ let package = Package(
             dependencies: ["DemoAppLib"],
             path: "Sources/DemoApp"
         ),
+        // Runs a real `Application`, which a test process cannot: its main
+        // thread belongs to the test runner. AdwaitaTests launches it.
+        .executableTarget(
+            name: "MainLoopProbe",
+            dependencies: ["Adwaita"],
+            path: "Tests/MainLoopProbe"
+        ),
         .testTarget(
             name: "AdwaitaTests",
-            dependencies: ["Adwaita"]
+            dependencies: ["Adwaita", "MainLoopProbe"]
         ),
         .testTarget(
             name: "DemoAppLibTests",

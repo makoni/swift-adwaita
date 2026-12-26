@@ -173,7 +173,7 @@ filters.append(filter)
 dialog.filters = filters
 
 // Open a file — cancellation returns nil, GTK failures throw GLibError
-MainContext.task {
+Task { @MainActor in
     do {
         if let path = try await dialog.open(parent: window) {
             print("Selected: \(path)")
@@ -184,7 +184,7 @@ MainContext.task {
 }
 
 // If you only care about the path (cancel + error both collapse to nil):
-MainContext.task {
+Task { @MainActor in
     if let path = try? await dialog.save(parent: window) {
         print("Save to: \(path)")
     }

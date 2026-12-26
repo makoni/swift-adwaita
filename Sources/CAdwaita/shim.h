@@ -12,6 +12,32 @@
 #undef ADW_VERSION
 
 // ---------------------------------------------------------------------------
+// The main dispatch queue, for running it from the GLib main loop.
+//
+// libdispatch exports these for CoreFoundation's run loop and declares them
+// only in a private header. They are weak, so a libdispatch without them
+// leaves the queue undrained instead of failing to link.
+// ---------------------------------------------------------------------------
+#ifdef __linux__
+#include <glib-unix.h>
+
+extern int _dispatch_get_main_queue_handle_4CF(void) __attribute__((weak));
+extern void _dispatch_main_queue_callback_4CF(void *message) __attribute__((weak));
+
+// The eventfd that is readable while the queue has work, or -1.
+static inline int cadw_dispatch_main_queue_handle(void) {
+    if (!_dispatch_get_main_queue_handle_4CF || !_dispatch_main_queue_callback_4CF) {
+        return -1;
+    }
+    return _dispatch_get_main_queue_handle_4CF();
+}
+
+static inline void cadw_dispatch_main_queue_drain(void) {
+    _dispatch_main_queue_callback_4CF(NULL);
+}
+#endif
+
+// ---------------------------------------------------------------------------
 // GTK compatibility helpers.
 // ---------------------------------------------------------------------------
 

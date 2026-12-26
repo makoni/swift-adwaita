@@ -29,12 +29,6 @@ public final class Clipboard: GObjectRef {
 
     /// Reads text from the clipboard using async/await.
     ///
-    /// > Warning: Inside a GTK application use ``readText(completion:)``.
-    /// > `Task { @MainActor in await readText() }` never runs under the GLib
-    /// > main loop — Swift's default main actor executor is
-    /// > `DispatchQueue.main`, which GLib does not drain. The `async` form
-    /// > is intended for tests and non-GTK contexts.
-    ///
     /// - Returns: The clipboard text, or nil if not available.
     public func readText() async -> String? {
         await withCheckedContinuation { continuation in
@@ -51,9 +45,6 @@ public final class Clipboard: GObjectRef {
     }
 
     /// Reads a texture (image) from the clipboard using async/await.
-    ///
-    /// > Warning: Inside a GTK application use ``readTexture(completion:)``
-    /// > — see the warning on ``readText()`` for why.
     ///
     /// - Returns: The texture, or nil if not available.
     public func readTexture() async -> Texture? {
@@ -72,11 +63,6 @@ public final class Clipboard: GObjectRef {
 
     /// Reads text from the clipboard; completion is invoked on the main
     /// actor from the GLib main loop.
-    ///
-    /// Prefer this over ``readText()`` inside GTK applications: Swift's
-    /// default main actor executor is `DispatchQueue.main`, which the
-    /// GLib main loop does not drain, so `Task { @MainActor in await
-    /// readText() }` bodies never execute.
     public func readText(completion: @escaping @MainActor (String?) -> Void) {
         let box = DialogAsyncSupport.retainBox(completion)
         gdk_clipboard_read_text_async(

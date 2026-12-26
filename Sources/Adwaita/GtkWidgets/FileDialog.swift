@@ -12,12 +12,7 @@ import GObjectSupport
 ///   `selectFolder(...)`): the completion closure is invoked from the
 ///   GLib main loop, and works in every GTK app.
 /// - **Async** (`open(parent:) async throws`, `save`, `selectFolder`):
-///   convenient but only safe when something is draining
-///   `DispatchQueue.main` — typical Swift tests, not `g_application_run`
-///   based GTK apps. Inside a running GTK app, prefer the callback form;
-///   `Task { @MainActor in ... }` bodies never execute because GLib does
-///   not drain Swift's main dispatch queue. See `MainContext.swift` for
-///   the full explanation.
+///   the same dialogs for use in a `Task { @MainActor in … }`.
 @MainActor
 public final class FileDialog: GObjectRef {
     /// Creates a new file dialog.
@@ -82,14 +77,6 @@ public final class FileDialog: GObjectRef {
     /// Returns the selected file path, or `nil` if the user cancelled.
     /// Throws a `GLibError` if the underlying GTK call fails.
     ///
-    /// > Warning: Inside a GTK application (anything that enters
-    /// > `g_application_run`) use the callback overload
-    /// > ``open(parent:completion:)`` instead. This `async` form relies on
-    /// > `Task { @MainActor in … }`, whose body never runs under the GLib
-    /// > main loop — Swift's default main actor executor is
-    /// > `DispatchQueue.main`, and GLib does not drain it. The `async`
-    /// > form is intended for tests and non-GTK contexts.
-    ///
     /// ```swift
     /// let path = try await dialog.open(parent: window)
     /// if let path { print("Selected: \(path)") }
@@ -122,9 +109,6 @@ public final class FileDialog: GObjectRef {
     ///
     /// Returns the selected save path, or `nil` if the user cancelled.
     /// Throws a `GLibError` on failure.
-    ///
-    /// > Warning: Inside a GTK application use ``save(parent:completion:)``
-    /// > — see the warning on ``open(parent:)`` for why.
     public func save(parent: Widget?) async throws(GLibError) -> String? {
         try await FileDialog.retype {
             try await withCheckedThrowingContinuation { continuation in
@@ -153,10 +137,6 @@ public final class FileDialog: GObjectRef {
     ///
     /// Returns the selected folder path, or `nil` if the user cancelled.
     /// Throws a `GLibError` on failure.
-    ///
-    /// > Warning: Inside a GTK application use
-    /// > ``selectFolder(parent:completion:)`` — see the warning on
-    /// > ``open(parent:)`` for why.
     public func selectFolder(parent: Widget?) async throws(GLibError) -> String? {
         try await FileDialog.retype {
             try await withCheckedThrowingContinuation { continuation in
