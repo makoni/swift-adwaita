@@ -168,9 +168,7 @@ filter.addPattern("*.pdf")
 filter.addPattern("*.txt")
 filter.addMimeType("application/pdf")
 
-let filters = ListStore(itemType: FileFilter.gType)
-filters.append(filter)
-dialog.filters = filters
+dialog.setFilters([filter])
 
 // Open a file — cancellation returns nil, GTK failures throw GLibError
 Task { @MainActor in

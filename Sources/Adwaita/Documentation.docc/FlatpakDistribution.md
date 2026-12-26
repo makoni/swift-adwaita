@@ -73,6 +73,10 @@ finish-args:
 build-options:
   append-path: /usr/lib/sdk/swift6/bin
   prepend-ld-library-path: /usr/lib/sdk/swift6/lib
+  # SwiftPM downloads the package's dependencies. Flathub builds offline: there,
+  # list them as sources instead.
+  build-args:
+    - --share=network
 
 modules:
   - name: MyApp
@@ -92,6 +96,12 @@ Key points:
 
 - `--static-swift-stdlib` links the Swift runtime statically into the binary, so the
   SDK extension is only needed at build time — not at runtime.
+- SwiftPM fetches your package's dependencies during the build, which needs
+  `--share=network` in `build-args`. Flathub does not allow that: there, add each
+  dependency as a source and build with `--disable-automatic-resolution`.
+- If a target has `resources:`, install its bundle next to the executable, e.g.
+  `cp -rL .build/release/MyPackage_MyApp.bundle /app/bin/` (`.resources` before Swift 6.4). Without it the app
+  stops at launch with "unable to find bundle".
 - The `command` field must match the executable product name in your `Package.swift`.
 - `sources.path: ..` assumes the manifest lives in a `flatpak/` subdirectory.
 

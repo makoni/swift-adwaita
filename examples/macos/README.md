@@ -2,7 +2,7 @@
 
 An Xcode project that packages the swift-adwaita demo gallery as a regular
 macOS `.app` bundle. Open `DemoApp/DemoApp.xcodeproj` in Xcode (26.4+
-recommended), hit **⌘R**, and you should get the same 78-example gallery
+recommended), hit **⌘R**, and you should get the same gallery
 that `swift run DemoApp` produces on Linux — search box, sidebar, "Show
 Code" button and all.
 

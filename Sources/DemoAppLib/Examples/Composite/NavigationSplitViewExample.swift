@@ -22,8 +22,8 @@ struct NavigationSplitViewExample: DemoExample {
         let contentPage = NavigationPage(
             child: contentWidget, title: "Detail")
 
-        splitView.sidebar = sidebarPage
-        splitView.content = contentPage
+        splitView.setSidebar(sidebarPage)
+        splitView.setContent(contentPage)
         """
 
     func buildWidget() -> Widget {

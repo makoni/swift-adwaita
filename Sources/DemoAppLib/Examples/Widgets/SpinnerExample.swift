@@ -11,10 +11,10 @@ struct SpinnerExample: DemoExample {
 
     let sourceCode = """
         // AdwSpinner — always animating loading indicator
-        let spinner = Spinner()
+        // (nil before libadwaita 1.6; GtkSpinner is always available)
+        guard let spinner = Spinner(), let bigSpinner = Spinner() else { return }
 
         // Larger spinner via size request
-        let bigSpinner = Spinner()
         bigSpinner.setSizeRequest(width: 48, height: 48)
 
         // Spinner can be shown/hidden with .visible

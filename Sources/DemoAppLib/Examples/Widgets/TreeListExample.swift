@@ -49,10 +49,8 @@ struct TreeListExample: DemoExample {
             listItem.child = expander
         }
         factory.onBind { listItem in
-            let expander = listItem.child?.cast(TreeExpander.self)
-            if let item = listItem.item {
-                expander.setListRow(item.opaquePointer)
-            }
+            guard let item = listItem.item else { return }
+            listItem.child?.tryCast(TreeExpander.self)?.setListRow(item)
         }
 
         let selection = SingleSelection(model: treeModel)

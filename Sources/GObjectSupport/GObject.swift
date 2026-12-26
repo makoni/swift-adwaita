@@ -225,6 +225,35 @@ open class GObjectRef {
         return pointer == other.pointer
     }
 
+    /// Whether this object's class has the property.
+    public func hasProperty(_ property: PropertyName) -> Bool {
+        let objectClass = UnsafeMutableRawPointer(gobjectPointer.pointee.g_type_instance.g_class)
+            .assumingMemoryBound(to: GObjectClass.self)
+        return g_object_class_find_property(objectClass, property.name) != nil
+    }
+
+    /// Observes changes to any GObject property by name.
+    ///
+    /// This is the generic way to react to property changes. Many widgets
+    /// provide dedicated convenience methods (e.g. `Switch.onActiveChanged`),
+    /// but you can use this for any property.
+    ///
+    /// ```swift
+    /// entry.onNotify(.text) { [weak entry] in
+    ///     guard let entry else { return }
+    ///     print("Text changed to: \(entry.text)")
+    /// }
+    /// ```
+    ///
+    /// - Parameters:
+    ///   - property: The property to observe.
+    ///   - handler: Called when the property value changes.
+    /// - Returns: A `SignalConnection` that can be used to disconnect the handler.
+    @discardableResult
+    public func onNotify(_ property: PropertyName, handler: @escaping @MainActor () -> Void) -> SignalConnection {
+        SignalHelper.onNotify(self, property: property, handler: handler)
+    }
+
     /// Binds a property of this object to a property of another object.
     ///
     /// When the source property changes, the target property is updated automatically.

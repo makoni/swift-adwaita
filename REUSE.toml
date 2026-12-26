@@ -41,7 +41,6 @@ path = [
     "**/.gitignore",
     "Package.swift",
     "buildDocs.sh",
-    "test_override",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Sergey Armodin"

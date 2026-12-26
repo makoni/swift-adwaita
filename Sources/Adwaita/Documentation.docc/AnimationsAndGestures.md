@@ -164,16 +164,13 @@ Use ``DragSource`` and ``DropTarget`` to implement drag-and-drop:
 // Source widget
 let source = DragSource()
 source.actions = .copy
-source.onPrepare { x, y in
-    // Return data to drag (as GValue)
-    return ContentProvider.forValue("Hello")
-}
+source.setTextContent("Hello")
 sourceWidget.addController(source)
 
 // Target widget
-let drop = DropTarget(type: G_TYPE_STRING, actions: .copy)
-drop.onDrop { value, x, y in
-    print("Dropped: \(value)")
+let drop = DropTarget.forText()
+drop.onDrop { text in
+    print("Dropped: \(text ?? "")")
     return true  // Accept the drop
 }
 targetWidget.addController(drop)

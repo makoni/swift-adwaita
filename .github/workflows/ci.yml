@@ -6,16 +6,30 @@ on:
   pull_request:
     branches: [main, master]
 
+permissions:
+  contents: read
+
+concurrency:
+  # A new push to a pull request replaces the run of the one before.
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build-and-test:
     name: Build & Test with Swift ${{ matrix.swift }}
     strategy:
       fail-fast: false
       matrix:
-        swift: ["6.3", "6.4"]
+        include:
+          # Ubuntu 24.04 has libadwaita 1.5, the oldest version supported.
+          - swift: "6.3"
+            image: swift:6.3-noble
+            libadwaita: "1.5"
+          - swift: "6.4"
+            image: swift:6.4
     runs-on: ubuntu-latest
     container:
-      image: swift:${{ matrix.swift }}
+      image: ${{ matrix.image }}
     steps:
       - name: Install system dependencies
         run: |
@@ -32,11 +46,25 @@ jobs:
       - name: Swift version
         run: swift --version
 
+      - name: Check the libadwaita version
+        if: matrix.libadwaita
+        run: pkg-config --modversion libadwaita-1 | grep '^${{ matrix.libadwaita }}\.'
+
       - name: Build
-        run: swift build
+        run: swift build --build-tests --enable-code-coverage
 
       - name: Run tests
-        run: xvfb-run swift test --no-parallel --enable-code-coverage
+        run: xvfb-run swift test --skip-build --no-parallel --enable-code-coverage
+
+      # Some examples use API newer than the 1.5 headers.
+      - name: Check the examples in the documentation
+        if: matrix.swift == '6.4'
+        run: |
+          apt-get install -y python3
+          python3 Tools/CheckSnippets/check-snippets.py
+
+      - name: Compile the code generator
+        run: swiftc -typecheck Tools/AdwaitaCodeGen/*.swift
 
       - name: Generate coverage report
         if: matrix.swift == '6.3'
@@ -81,6 +109,33 @@ jobs:
           GDK_DISABLE: gl
         run: xvfb-run swift test --no-parallel --sanitize=address
 
+  flatpak:
+    name: Build and start the demo Flatpak
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Flatpak and the SDK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder xvfb dbus-x11
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+      - name: Build
+        run: |
+          flatpak-builder --user --install --install-deps-from=flathub --force-clean \
+            build-dir flatpak/io.github.makoni.SwiftAdwaitaDemo.yml
+
+      - name: Start
+        # It has to be still running when the time is up: 124 is timeout's own
+        # exit status. A missing resource bundle stops it at once.
+        run: |
+          status=0
+          xvfb-run dbus-run-session timeout 15 \
+            flatpak run --user io.github.makoni.SwiftAdwaitaDemo || status=$?
+          test "$status" -eq 124
+
   build-macos:
     name: Build on macOS
     runs-on: macos-26
@@ -89,7 +144,7 @@ jobs:
     # runners are headless (no WindowServer session), and GTK4-Quartz
     # registers Cocoa runloop observers at `gtk_init` time that corrupt the
     # autorelease pool on subsequent test methods in a headless process.
-    # The same XCTest mirror suite passes 1181/1181 locally in a normal
+    # The same XCTest mirror suite passes locally in a normal
     # GUI session — see CONTRIBUTING.md for the local invocation.
     steps:
       - name: Checkout

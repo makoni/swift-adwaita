@@ -10,16 +10,13 @@ struct ToggleGroupExample: DemoExample {
     let category: ExampleCategory = .widgets
 
     let sourceCode = """
-        let group = ToggleGroup()
-        let t1 = Toggle()
-        t1.label = "Day"
-        let t2 = Toggle()
-        t2.label = "Week"
-        let t3 = Toggle()
-        t3.label = "Month"
-        group.add(t1)
-        group.add(t2)
-        group.add(t3)
+        // nil before libadwaita 1.7
+        guard let group = ToggleGroup() else { return }
+        for title in ["Day", "Week", "Month"] {
+            guard let toggle = Toggle() else { continue }
+            toggle.label = title
+            group.add(toggle)
+        }
         group.active = 0
         """
 

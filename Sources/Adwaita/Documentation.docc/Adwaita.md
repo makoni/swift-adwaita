@@ -40,7 +40,7 @@ app.run()
 
 ### Key features
 
-- **74 Adw widgets + 102 GTK widgets** wrapped as Swift classes
+- **About 180 GTK and libadwaita classes** wrapped as Swift classes
 - **Signals** — connect handlers with `onClicked`, `onActivate`, and 47 more
 - **Fluent setters** — chain `.halign(.center).vexpand().cssClass(.pill)`
 - **Type-safe CSS classes** — `CSSClass.destructiveAction`, `.title1`, `.pill`
@@ -57,8 +57,8 @@ app.run()
   equivalent. `adwaita-icon-theme` is required on macOS — Homebrew
   does not pull it in transitively and widget icons render empty
   without it.
-- Optional: `libwebkitgtk-6.0-dev` (apt) / `webkitgtk6.0-devel` (dnf) /
-  `webkitgtk` (Homebrew) — only if your app embeds a `WebView`.
+- Optional: `libwebkitgtk-6.0-dev` (apt) / `webkitgtk6.0-devel` (dnf) —
+  only if your app embeds a `WebView`. Not available on macOS.
 - macOS only: export
   `XDG_DATA_DIRS=/opt/homebrew/share` so libadwaita finds its
   GSettings schemas at runtime (Intel: `/usr/local/share`)

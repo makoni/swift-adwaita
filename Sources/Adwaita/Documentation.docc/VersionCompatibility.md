@@ -34,7 +34,7 @@ All core widgets are available at this version, including:
 - ``AlertDialog``, ``Dialog``, ``AboutDialog``
 - ``Breakpoint``, ``BreakpointBin``
 - ``TimedAnimation``, ``SpringAnimation``
-- ``Clamp``, ``Bin``, ``MultiLayoutView``
+- ``Clamp``, ``Bin``
 - ``StyleManager``
 
 All GTK4 widgets (``Box``, ``Button``, ``Label``, ``Entry``, ``ListBox``,
@@ -57,6 +57,7 @@ bottomSheet.open = true
 ```
 
 **New widgets:**
+- ``MultiLayoutView`` and ``Layout`` — several arrangements of the same children
 - ``BottomSheet`` — sliding sheet from the bottom edge
 - ``Spinner`` — animated loading indicator, styled to match Adwaita. On the
   1.5 baseline use ``GtkSpinner``, which wraps GTK's own spinner and is
@@ -126,16 +127,18 @@ available libadwaita version:
 
 | GNOME Runtime | libadwaita | Key additions |
 |---------------|-----------|---------------|
-| 44 | 1.4 | Baseline |
-| 45 | 1.4 | Minor fixes |
-| 46 | 1.5 | Ubuntu 24.04 default |
+| 46 | 1.5 | Baseline; also Ubuntu 24.04 |
 | 47 | 1.6 | BottomSheet, Spinner, ButtonRow |
 | 48 | 1.7 | ToggleGroup, WrapBox |
+| 49 | 1.8 | ShortcutsDialog |
+| 50 | 1.9 | |
+| 51 | 1.10 | |
 
 See <doc:FlatpakDistribution> for details on Flatpak packaging.
 
 ### CI testing across versions
 
-The CI matrix tests against Ubuntu (libadwaita 1.5) with Swift 6.3
-and 6.4. C stubs in `Sources/CAdwaita/shim.h` ensure compilation succeeds
-even when newer API symbols are missing from the system headers.
+CI runs the tests twice: with Swift 6.3 on Ubuntu 24.04, which has the baseline
+libadwaita 1.5, and with Swift 6.4 on a newer Ubuntu. C stubs in
+`Sources/CAdwaita/shim.h` let the package compile when newer API symbols are
+missing from the system headers.

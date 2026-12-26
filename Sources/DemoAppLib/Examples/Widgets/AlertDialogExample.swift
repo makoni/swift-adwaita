@@ -27,7 +27,7 @@ struct AlertDialogExample: DemoExample {
         confirm.addResponse("cancel", label: "Cancel")
         confirm.addResponse("save", label: "Save")
         confirm.setResponseAppearance(
-            "save", appearance: AdwResponseAppearance(1)
+            "save", appearance: .suggested
         )
         confirm.defaultResponse = "save"
         confirm.closeResponse = "cancel"
@@ -41,7 +41,7 @@ struct AlertDialogExample: DemoExample {
         danger.addResponse("cancel", label: "Cancel")
         danger.addResponse("delete", label: "Delete")
         danger.setResponseAppearance(
-            "delete", appearance: AdwResponseAppearance(2)
+            "delete", appearance: .destructive
         )
         danger.closeResponse = "cancel"
         danger.present(parentWidget)

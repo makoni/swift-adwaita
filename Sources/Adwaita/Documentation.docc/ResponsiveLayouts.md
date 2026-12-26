@@ -164,15 +164,13 @@ toolbarView.content = stack
 similar to CSS flexbox wrap:
 
 ```swift
-let wrapBox = WrapBox()
-wrapBox.childWidth = 150
-wrapBox.childHeight = 100
+guard let wrapBox = WrapBox() else { return }  // needs libadwaita 1.7
 wrapBox.lineSpacing = 8
 wrapBox.childSpacing = 8
 
 for i in 0..<12 {
     let card = Box(orientation: .vertical, spacing: 4)
-    card.setMargins(8)
+    card.setSizeRequest(width: 150, height: 100)
     card.addCSSClass("card")
     let label = Label("Item \(i + 1)")
     card.append(label)
