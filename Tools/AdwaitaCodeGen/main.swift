@@ -3,8 +3,24 @@
 
 import Foundation
 
-let girPath = "/usr/share/gir-1.0/Adw-1.gir"
-let outputDir = "Sources/Adwaita/Generated"
+// usage: AdwaitaCodeGen <output directory> [Adw-1.gir]
+//
+// The output is a starting point for wrapping new classes. The files in
+// Sources/Adwaita/Generated have been edited by hand since they were generated
+// (ownership, version checks, typed API), so this refuses to write there.
+let arguments = CommandLine.arguments
+guard arguments.count > 1 else {
+    print("usage: \(arguments[0]) <output directory> [Adw-1.gir]")
+    exit(2)
+}
+let outputDir = arguments[1]
+let girPath = arguments.count > 2 ? arguments[2] : "/usr/share/gir-1.0/Adw-1.gir"
+
+let destination = URL(fileURLWithPath: outputDir).resolvingSymlinksInPath().standardizedFileURL.path
+guard !destination.hasSuffix("Sources/Adwaita/Generated") else {
+    print("ERROR: \(outputDir) holds hand-edited files. Generate into another directory.")
+    exit(2)
+}
 
 // Parse GIR
 let parser = GIRParser()

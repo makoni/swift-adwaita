@@ -11,7 +11,8 @@ struct BottomSheetExample: DemoExample {
     let opensInWindow = true
 
     let sourceCode = """
-        let bottomSheet = BottomSheet()
+        // nil before libadwaita 1.6
+        guard let bottomSheet = BottomSheet() else { return }
         bottomSheet.showDragHandle = true
         bottomSheet.modal = true
 

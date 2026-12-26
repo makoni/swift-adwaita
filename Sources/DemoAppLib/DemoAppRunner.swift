@@ -82,7 +82,13 @@ public func runDemoApp(arguments: [String] = CommandLine.arguments) -> Int {
 
     let app = Application(id: "io.github.makoni.SwiftAdwaitaDemo")
 
-    app.onActivate {
+    app.onActivate { [weak app] in
+        guard let app else { return }
+        // Launched again while it is running: show the window there is.
+        if let existing = gtk_application_get_active_window(app.gtkApplicationPointer) {
+            gtk_window_present(existing)
+            return
+        }
         let window = ApplicationWindow(application: app)
         registerDemoIcons(for: window.display)
         window.title = "swift-adwaita Demo"
@@ -206,7 +212,9 @@ public func runDemoApp(arguments: [String] = CommandLine.arguments) -> Int {
         sidebarBox.append(widgetsList)
 
         // Search filtering
-        searchEntry.onSearchChanged { [compositeList, widgetsList, compositeHeading, widgetsHeading] in
+        searchEntry.onSearchChanged {
+            [weak searchEntry, compositeList, widgetsList, compositeHeading, widgetsHeading] in
+            guard let searchEntry else { return }
             let query = searchEntry.text.lowercased()
 
             compositeList.setFilterFunc { row in

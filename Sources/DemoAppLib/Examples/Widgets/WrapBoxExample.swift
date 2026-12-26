@@ -10,7 +10,8 @@ struct WrapBoxExample: DemoExample {
     let category: ExampleCategory = .widgets
 
     let sourceCode = """
-        let wrap = WrapBox()
+        // nil before libadwaita 1.7
+        guard let wrap = WrapBox() else { return }
         wrap.childSpacing = 8
         wrap.lineSpacing = 8
 

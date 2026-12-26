@@ -101,7 +101,7 @@ styleManager.colorScheme = .forceLight
 styleManager.colorScheme = .default  // Follow system
 
 // React to changes
-styleManager.onNotify(.dark) {
+styleManager.onNotify(.custom("dark")) {
     if styleManager.dark {
         print("Switched to dark mode")
     } else {

@@ -63,8 +63,7 @@ window.setContent(toolbar)
 important notices that require user acknowledgment.
 
 ```swift
-let banner = Banner()
-banner.title = "No internet connection"
+let banner = Banner(title: "No internet connection")
 banner.buttonLabel = "Retry"
 banner.revealed = true
 
@@ -219,9 +218,9 @@ level.maxValue = 100
 level.value = 75
 
 // The bar changes color at offset thresholds
-level.addOffsetValue("low", value: 25)
-level.addOffsetValue("high", value: 75)
-level.addOffsetValue("full", value: 100)
+level.addOffsetValue(name: "low", value: 25)
+level.addOffsetValue(name: "high", value: 75)
+level.addOffsetValue(name: "full", value: 100)
 ```
 
 ### Combining feedback widgets

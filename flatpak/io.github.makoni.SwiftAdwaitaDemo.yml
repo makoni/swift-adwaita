@@ -15,6 +15,10 @@ finish-args:
 build-options:
   append-path: /usr/lib/sdk/swift6/bin
   prepend-ld-library-path: /usr/lib/sdk/swift6/lib
+  # SwiftPM downloads the package's dependencies. Flathub builds offline: there,
+  # list them as sources instead.
+  build-args:
+    - --share=network
 
 modules:
   - name: DemoApp
@@ -22,9 +26,14 @@ modules:
     sources:
       - type: dir
         path: ..
+        # Products of a build outside the sandbox hold paths that don't exist in it.
+        skip:
+          - .build
     build-commands:
       - swift build -c release --product DemoApp --static-swift-stdlib
       - install -Dm755 .build/release/DemoApp /app/bin/DemoApp
+      # The target's resources; SwiftPM looks for them next to the executable.
+      - cp -rL .build/release/swift-adwaita_DemoAppLib.bundle /app/bin/
       - install -Dm644 flatpak/io.github.makoni.SwiftAdwaitaDemo.desktop /app/share/applications/io.github.makoni.SwiftAdwaitaDemo.desktop
       - install -Dm644 flatpak/io.github.makoni.SwiftAdwaitaDemo.metainfo.xml /app/share/metainfo/io.github.makoni.SwiftAdwaitaDemo.metainfo.xml
       - install -Dm644 flatpak/io.github.makoni.SwiftAdwaitaDemo.svg /app/share/icons/hicolor/scalable/apps/io.github.makoni.SwiftAdwaitaDemo.svg

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: 2026 Sergey Armodin
 
-// Auto-generated from Adw-1.gir — do not edit
+// Generated from Adw-1.gir, then edited by hand: do not regenerate.
 import CAdwaita
 import GObjectSupport
 
@@ -99,14 +99,24 @@ public final class NavigationView: Widget, Swipeable {
 
     /// Pops the visible page from the navigation stack. Returns `true` if a
     /// page was popped, `false` if the stack had only one page.
+    @discardableResult
     public func pop() -> Bool {
         adw_navigation_view_pop(opaquePointer) != 0
+    }
+
+    /// Pops pages until `page` is visible. Returns `true` if any was popped.
+    ///
+    /// - Parameter page: A page in the navigation stack.
+    @discardableResult
+    public func popToPage(_ page: NavigationPage) -> Bool {
+        adw_navigation_view_pop_to_page(opaquePointer, page.castedPointer()) != 0
     }
 
     /// Pops pages until the page with the given tag is visible. Returns `true`
     /// if the tag was found and pages were popped.
     ///
     /// - Parameter tag: The tag of the target page to pop back to.
+    @discardableResult
     public func popToTag(_ tag: String) -> Bool {
         adw_navigation_view_pop_to_tag(opaquePointer, tag) != 0
     }

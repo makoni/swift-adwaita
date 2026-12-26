@@ -293,7 +293,7 @@ class SwiftGenerator {
         // SPDX-License-Identifier: MIT
         // SPDX-FileCopyrightText: 2026 Sergey Armodin
 
-        // Auto-generated from Adw-1.gir — do not edit
+        // Generated from Adw-1.gir, then edited by hand: do not regenerate.
         import CAdwaita
         import GObjectSupport
 

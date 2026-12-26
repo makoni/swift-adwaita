@@ -29,7 +29,7 @@ Quick guides:
 ## Features
 
 - **Imperative API** — no declarative DSL; create and configure widgets directly
-- **178 widget wrappers** — 72 auto-generated Adwaita + 106 hand-written, including a `WebView` wrapper for WebKitGTK 6.0 (opt-in via the separate `AdwaitaWebKit` product)
+- **About 180 widget wrappers** for GTK 4 and libadwaita, including a `WebView` wrapper for WebKitGTK 6.0 (opt-in via the separate `AdwaitaWebKit` product)
 - **Zero raw pointers in public API** — all `OpaquePointer`/`gpointer` hidden behind Swift types
 - **Type-safe enums** — `SignalName`, `PropertyName`, `CSSClass`, `IconName` instead of raw strings
 - **Fluent setters** — method chaining: `Label("Hi").halign(.center).cssClass(.title1)`
@@ -50,7 +50,7 @@ Quick guides:
 - **@Setting property wrapper** — type-safe GSettings binding
 - **Adaptive layout** — `Breakpoint.minWidth()`, `Breakpoint.maxWidth()` helpers
 - **Swift 6 concurrency** — full `@MainActor` isolation, `Sendable` types
-- **1194 tests on Linux / 1181 on macOS**, **78 demo examples**, **CI on Ubuntu + macOS**
+- **Over 1400 tests**, **more than 80 demo examples**, **CI on Ubuntu + macOS**
 
 ## Requirements
 
@@ -182,7 +182,7 @@ CAdwaita          System library (pkg-config: libadwaita-1)
   │
 GObjectSupport    GObject lifecycle (ARC), signals, Variant, GValue
   │
-Adwaita           Widget wrappers (72 generated + 105 hand-written)
+Adwaita           Widget wrappers (libadwaita and GTK)
 ```
 
 ### Key Types
@@ -501,7 +501,7 @@ widget.addCSSClass("my-widget")
 
 ## Demo App
 
-An interactive gallery with 78 examples showcasing every widget:
+An interactive gallery with more than 80 examples showcasing every widget:
 
 ```bash
 swift run DemoApp
@@ -515,7 +515,7 @@ Features sidebar navigation with search, source code viewer, and windowed demos 
 
 ```bash
 swift build                      # Build library
-xvfb-run swift test --no-parallel   # Run the test suite under a virtual display
+GDK_BACKEND=x11 xvfb-run -a swift test --no-parallel   # Run the test suite under a virtual display
 swift run DemoApp                # Launch demo gallery
 ```
 
@@ -583,6 +583,10 @@ finish-args:
 build-options:
   append-path: /usr/lib/sdk/swift6/bin
   prepend-ld-library-path: /usr/lib/sdk/swift6/lib
+  # SwiftPM downloads the package's dependencies. Flathub builds offline: there,
+  # list them as sources instead.
+  build-args:
+    - --share=network
 
 modules:
   - name: MyApp

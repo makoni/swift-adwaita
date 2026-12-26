@@ -120,7 +120,7 @@ menu.append("About", action: "app.about")
 
 let menuButton = MenuButton()
 menuButton.iconName = "open-menu-symbolic"
-menuButton.menuModel = menu
+menuButton.setMenuModel(menu)
 menuButton.addCSSClass("flat")
 
 let headerBar = HeaderBar()
@@ -185,7 +185,7 @@ menu.append("Export...", action: "win.export")
 
 let splitButton = SplitButton()
 splitButton.label = "Save"
-splitButton.menuModel = menu
+splitButton.setMenuModel(menu)
 
 splitButton.onClicked {
     print("Default save action")
@@ -198,9 +198,8 @@ For menus with custom widgets (not just text items), use ``PopoverMenu``
 directly:
 
 ```swift
-let popover = PopoverMenu()
-popover.menuModel = menu
+let popover = PopoverMenu(model: menu)
 
 let menuButton = MenuButton()
-menuButton.popover = popover
+menuButton.setPopover(popover)
 ```

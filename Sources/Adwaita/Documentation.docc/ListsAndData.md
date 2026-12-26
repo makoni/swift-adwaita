@@ -80,8 +80,8 @@ let combo = ComboRow()
 combo.title = "Theme"
 combo.subtitle = "Choose a color scheme"
 
-let model = StringList(strings: ["System", "Light", "Dark"])
-combo.model = model
+let model = StringList(["System", "Light", "Dark"])
+combo.setModel(model)
 
 combo.onNotify(.selected) { [weak combo] in
     guard let idx = combo?.selected else { return }
@@ -98,13 +98,12 @@ A ``SignalListItemFactory`` creates widgets for each visible row on demand.
 
 ```swift
 // Data model
-let model = StringList(strings: [
+let model = StringList([
     "Alice", "Bob", "Charlie", "Diana", "Eve"
 ])
 
 // Selection model
-let selection = SingleSelection()
-selection.model = model
+let selection = SingleSelection(model: model)
 
 // Factory creates row widgets
 let factory = SignalListItemFactory()
@@ -117,8 +116,7 @@ factory.onSetup { listItem in
 factory.onBind { listItem in
     guard let item = listItem.item else { return }
     let str = StringList.itemToString(item)
-    let label: Label = listItem.child!.cast()
-    label.text = str ?? ""
+    listItem.child?.tryCast(Label.self)?.text = str ?? ""
 }
 
 // List view
@@ -138,24 +136,22 @@ Wrap any list model in a ``FilterListModel`` with a ``CustomFilter``
 to show only matching items:
 
 ```swift
-let sourceModel = StringList(strings: [
+let sourceModel = StringList([
     "Apple", "Banana", "Cherry", "Date", "Elderberry"
 ])
 
+var query = ""
 let filter = CustomFilter { item in
     let name = StringList.itemToString(item) ?? ""
-    return name.lowercased().contains("a")
+    return query.isEmpty || name.lowercased().contains(query)
 }
 
 let filtered = FilterListModel(model: sourceModel, filter: filter)
 
-// Update filter dynamically
+// Change what the filter looks at, then have GTK run it again
 searchEntry.onSearchChanged { [weak searchEntry] in
-    guard let query = searchEntry?.text.lowercased() else { return }
-    filter.setFilterFunc { item in
-        let name = StringList.itemToString(item) ?? ""
-        return query.isEmpty || name.lowercased().contains(query)
-    }
+    query = searchEntry?.text.lowercased() ?? ""
+    filter.changed()
 }
 ```
 
@@ -193,10 +189,8 @@ factory.onSetup { listItem in
 factory.onBind { listItem in
     guard let item = listItem.item else { return }
     let name = StringList.itemToString(item) ?? ""
-    let box: Box = listItem.child!.cast()
-    // The second child is the label
-    let label: Label = box.lastChild!.cast()
-    label.text = name
+    // The second child of the box is the label
+    listItem.child?.lastChild?.tryCast(Label.self)?.text = name
 }
 
 let gridView = GridView(model: selection, factory: factory)

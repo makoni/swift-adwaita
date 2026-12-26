@@ -34,8 +34,11 @@ swift build
 **Linux** — tests require a virtual display since they instantiate GTK widgets:
 
 ```bash
-xvfb-run swift test --no-parallel
+GDK_BACKEND=x11 xvfb-run -a swift test --no-parallel
 ```
+
+`GDK_BACKEND=x11` matters in a Wayland session: without it GTK ignores the
+virtual display and opens the test windows on your desktop.
 
 **macOS** — tests need the Homebrew GSettings schemas exposed via `XDG_DATA_DIRS`
 (otherwise libadwaita aborts with `No GSettings schemas are installed`):
@@ -82,16 +85,16 @@ Sources/
   CGtkSource/        gtksourceview-5 system bridge
   GObjectSupport/    GObject lifecycle, signals, GVariant, GValue
   Adwaita/
-    Generated/       72 auto-generated Adwaita widget wrappers
-    GtkWidgets/      103 hand-written GTK widget wrappers
+    Generated/       Adwaita wrappers, first generated, then edited by hand
+    GtkWidgets/      Hand-written GTK widget wrappers
     Documentation.docc/  DocC tutorials and guides
-  DemoAppLib/        Demo gallery library — 78 examples + helpers
+  DemoAppLib/        Demo gallery library: examples + helpers
   DemoApp/           Thin executable that calls DemoAppLib.runDemoApp()
 Tests/
-  AdwaitaTests/      swift-testing suite, gated #if !os(macOS) (Linux: 1194 tests)
-  AdwaitaTests/macOS/ XCTest mirror suite, gated #if os(macOS) (macOS: 1181 tests)
+  AdwaitaTests/      swift-testing suite, gated #if !os(macOS)
+  AdwaitaTests/macOS/ XCTest mirror suite, gated #if os(macOS)
 Tools/
-  AdwaitaCodeGen/    GIR parser + Swift generator for the 72 Adwaita wrappers
+  AdwaitaCodeGen/    GIR parser + Swift generator the Adwaita wrappers started from
 examples/
   macos/DemoApp/     Xcode project that wraps DemoAppLib as a .app bundle
 ```
@@ -151,11 +154,21 @@ swift format lint --strict -r Sources/ Tests/     # what CI runs
 swift format format -i -r Sources/ Tests/         # format in place
 ```
 
-`Sources/Adwaita/Generated/` is produced by `Tools/AdwaitaCodeGen`; after
-regenerating, format it the same way so the output matches the rest of the tree:
+### Generated wrappers
+
+`Sources/Adwaita/Generated/` started as the output of `Tools/AdwaitaCodeGen` and
+has been edited by hand since: ownership fixes, version checks, typed API. **Do
+not run the generator over it.** It would undo those edits, and its output no
+longer compiles. Edit the files directly. To wrap a new class, run the generator
+into another directory and use the result as a starting point.
+
+### Examples in the documentation
+
+CI type-checks the Swift examples in the README, the DocC articles and the demo's
+"Show Code". Run the same check after `swift build`:
 
 ```sh
-swift format format -i -r Sources/Adwaita/Generated
+python3 Tools/CheckSnippets/check-snippets.py
 ```
 
 ## Submitting Changes
@@ -164,7 +177,7 @@ swift format format -i -r Sources/Adwaita/Generated
 2. Create a feature branch
 3. Make your changes with tests (both swift-testing and XCTest mirror, see above)
 4. Ensure tests pass on at least one platform locally:
-   - Linux: `xvfb-run swift test --no-parallel`
+   - Linux: `GDK_BACKEND=x11 xvfb-run -a swift test --no-parallel`
    - macOS: `XDG_DATA_DIRS=/opt/homebrew/share swift test --no-parallel`
 5. Submit a pull request — CI will run the suite on Linux automatically.
 

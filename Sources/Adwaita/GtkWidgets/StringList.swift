@@ -59,6 +59,15 @@ public final class StringList: GObjectRef, ListModelConvertible {
         return String(cString: cStr)
     }
 
+    /// The string of an item of a `StringList`, as list factories, filters and
+    /// sorters receive it; `nil` for an item of another model.
+    public static func itemToString(_ item: GObjectRef) -> String? {
+        let isString = g_type_check_instance_is_a(
+            item.pointer.assumingMemoryBound(to: GTypeInstance.self), gtk_string_object_get_type())
+        guard isString != 0 else { return nil }
+        return String(cString: gtk_string_object_get_string(item.opaquePointer))
+    }
+
     /// The number of items in the list.
     public var count: Int {
         Int(g_list_model_get_n_items(OpaquePointer(pointer)))

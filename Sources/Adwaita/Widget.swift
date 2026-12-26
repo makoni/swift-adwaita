@@ -489,28 +489,6 @@ open class Widget: GObjectRef, @preconcurrency CustomDebugStringConvertible {
 
     // MARK: - Property Observation
 
-    /// Observes changes to any GObject property by name.
-    ///
-    /// This is the generic way to react to property changes. Many widgets
-    /// provide dedicated convenience methods (e.g. ``Switch/onActiveChanged(_:)``),
-    /// but you can use this for any property.
-    ///
-    /// ```swift
-    /// entry.onNotify(.text) { [weak entry] in
-    ///     guard let entry else { return }
-    ///     print("Text changed to: \(entry.text)")
-    /// }
-    /// ```
-    ///
-    /// - Parameters:
-    ///   - property: The property to observe.
-    ///   - handler: Called when the property value changes.
-    /// - Returns: A `SignalConnection` that can be used to disconnect the handler.
-    @discardableResult
-    public func onNotify(_ property: PropertyName, handler: @escaping @MainActor () -> Void) -> SignalConnection {
-        SignalHelper.onNotify(self, property: property, handler: handler)
-    }
-
     // MARK: - Signal control
 
     /// Stops the currently-emitting signal of the given name on this
