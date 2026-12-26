@@ -51,10 +51,20 @@ public final class DropDown: Widget {
         super.init(raw: UnsafeMutableRawPointer(ptr))
     }
 
-    /// The index of the selected item.
+    /// The index of the selected item, or `GTK_INVALID_LIST_POSITION` if there is
+    /// none. See ``selectedIndex``.
     public var selected: Int {
         get { Int(gtk_drop_down_get_selected(opaquePointer)) }
         set { gtk_drop_down_set_selected(opaquePointer, UInt32(newValue)) }
+    }
+
+    /// The index of the selected item, or `nil` if nothing is selected.
+    ///
+    /// GTK always selects an item of a drop-down's model, so this is `nil` only
+    /// when there is no item to select. Set ``selected`` to change it.
+    public var selectedIndex: Int? {
+        let index = gtk_drop_down_get_selected(opaquePointer)
+        return index == GTK_INVALID_LIST_POSITION ? nil : Int(index)
     }
 
     /// Whether to show a search entry in the popup.

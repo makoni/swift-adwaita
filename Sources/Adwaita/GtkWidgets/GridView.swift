@@ -25,7 +25,7 @@ import GObjectSupport
 /// }
 /// factory.onBind { listItem in
 ///     let img = images[listItem.position]
-///     (listItem.child as? Label)?.text = img.name
+///     listItem.child?.tryCast(Label.self)?.text = img.name
 /// }
 ///
 /// // 4. Selection + View

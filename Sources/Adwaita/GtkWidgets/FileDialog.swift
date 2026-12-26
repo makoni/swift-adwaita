@@ -43,6 +43,19 @@ public final class FileDialog: GObjectRef {
         set { gtk_file_dialog_set_initial_name(opaquePointer, newValue) }
     }
 
+    /// The path of the folder shown when the dialog opens.
+    public var initialFolder: String? {
+        get {
+            guard let file = gtk_file_dialog_get_initial_folder(opaquePointer) else { return nil }
+            return FileDialog.path(of: file)
+        }
+        set {
+            let file = newValue.map { g_file_new_for_path($0)! }
+            gtk_file_dialog_set_initial_folder(opaquePointer, file)
+            if let file { g_object_unref(gpointer(file)) }
+        }
+    }
+
     /// The accept button label.
     public var acceptLabel: String? {
         get { gtk_file_dialog_get_accept_label(opaquePointer).map { String(cString: $0) } }
@@ -189,6 +202,54 @@ public final class FileDialog: GObjectRef {
         )
     }
 
+    /// Opens the file dialog for selecting several files.
+    ///
+    /// `.success` carries the selected paths, none if the user cancelled. Files
+    /// without a local path are left out.
+    public func openMultiple(
+        parent: Widget?,
+        completion: @escaping @MainActor (Result<[String], GLibError>) -> Void
+    ) {
+        gtk_file_dialog_open_multiple(
+            opaquePointer,
+            transientParentPointer(parent),
+            nil,
+            { source, result, userData in
+                let box = DialogAsyncSupport.takeBox(
+                    userData,
+                    as: (@MainActor (Result<[String], GLibError>) -> Void).self,
+                    context: #function
+                )
+                var outcome: Result<[String], GLibError> = .success([])
+                if let source, let result {
+                    var error: UnsafeMutablePointer<GError>?
+                    if let files = gtk_file_dialog_open_multiple_finish(OpaquePointer(source), result, &error) {
+                        outcome = .success(FileDialog.paths(consuming: files))
+                    } else if let error {
+                        if DialogAsyncSupport.isDismissed(error) {
+                            g_error_free(error)
+                        } else {
+                            outcome = .failure(GLibError(consuming: error))
+                        }
+                    }
+                }
+                MainActor.assumeIsolated { box.closure(outcome) }
+            },
+            DialogAsyncSupport.retainBox(completion)
+        )
+    }
+
+    /// Opens the file dialog for selecting several files.
+    ///
+    /// Returns the selected paths, none if the user cancelled. Files without a
+    /// local path are left out. Throws a `GLibError` on failure.
+    public func openMultiple(parent: Widget?) async throws(GLibError) -> [String] {
+        let result = await withCheckedContinuation { continuation in
+            openMultiple(parent: parent) { continuation.resume(returning: $0) }
+        }
+        return try result.get()
+    }
+
     /// Opens the file dialog for saving a file.
     ///
     /// Callback semantics match `open(parent:completion:)`.
@@ -237,6 +298,24 @@ public final class FileDialog: GObjectRef {
             },
             box
         )
+    }
+}
+
+extension FileDialog {
+    nonisolated static func path(of file: OpaquePointer) -> String? {
+        guard let path = g_file_get_path(file) else { return nil }
+        defer { g_free(path) }
+        return String(cString: path)
+    }
+
+    /// The paths of the files in a `GListModel` of `GFile`, which is released.
+    nonisolated static func paths(consuming files: OpaquePointer) -> [String] {
+        defer { g_object_unref(gpointer(files)) }
+        return (0 ..< g_list_model_get_n_items(files)).compactMap { index in
+            guard let file = g_list_model_get_item(files, index) else { return nil }
+            defer { g_object_unref(file) }
+            return path(of: OpaquePointer(file))
+        }
     }
 }
 

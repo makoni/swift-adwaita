@@ -14,9 +14,8 @@ import GObjectSupport
 /// let darkMode = SwitchRow(title: "Dark Mode", active: true)
 /// darkMode.subtitle = "Use dark color scheme"
 ///
-/// darkMode.onNotify(property: .active) { [weak darkMode] in
-///     guard let darkMode else { return }
-///     print("Dark mode is now: \(darkMode.active)")
+/// darkMode.onActiveChanged { isActive in
+///     print("Dark mode is now: \(isActive)")
 /// }
 ///
 /// group.add(darkMode)
@@ -57,5 +56,17 @@ public final class SwitchRow: ActionRow {
     public var active: Bool {
         get { adw_switch_row_get_active(opaquePointer) != 0 }
         set { adw_switch_row_set_active(opaquePointer, newValue ? 1 : 0) }
+    }
+
+    /// Calls the handler with the new state when the switch changes.
+    ///
+    /// - Parameter handler: Receives `true` if the switch is now on.
+    /// - Returns: A `SignalConnection` that can be used to disconnect the handler.
+    @discardableResult
+    public func onActiveChanged(_ handler: @escaping @MainActor (Bool) -> Void) -> SignalConnection {
+        onNotify(.active) { [weak self] in
+            guard let self else { return }
+            handler(active)
+        }
     }
 }

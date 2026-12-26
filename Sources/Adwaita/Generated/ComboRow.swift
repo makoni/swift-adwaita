@@ -51,10 +51,20 @@ public class ComboRow: ActionRow {
         }
     }
 
-    /// The zero-based index of the currently selected item.
+    /// The zero-based index of the currently selected item, or
+    /// `GTK_INVALID_LIST_POSITION` if there is none. See ``selectedIndex``.
     public var selected: Int {
         get { Int(adw_combo_row_get_selected(castedPointer() as UnsafeMutablePointer<AdwComboRow>)) }
         set { adw_combo_row_set_selected(castedPointer() as UnsafeMutablePointer<AdwComboRow>, UInt32(newValue)) }
+    }
+
+    /// The zero-based index of the selected item, or `nil` if nothing is selected.
+    ///
+    /// GTK always selects an item of a combo row's model, so this is `nil` only
+    /// when there is no item to select. Set ``selected`` to change it.
+    public var selectedIndex: Int? {
+        let index = adw_combo_row_get_selected(castedPointer() as UnsafeMutablePointer<AdwComboRow>)
+        return index == GTK_INVALID_LIST_POSITION ? nil : Int(index)
     }
 
     /// The currently selected item, or `nil` if nothing is selected.

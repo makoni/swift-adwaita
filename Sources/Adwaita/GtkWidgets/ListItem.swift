@@ -16,7 +16,7 @@ import GObjectSupport
 /// }
 /// factory.onBind { listItem in
 ///     let index = listItem.position
-///     if let label = listItem.child as? Label {
+///     if let label = listItem.child?.tryCast(Label.self) {
 ///         label.text = myData[index]
 ///     }
 /// }
@@ -57,6 +57,12 @@ public final class ListItem: GObjectRef {
     public var item: GObjectRef? {
         guard let ptr = gtk_list_item_get_item(opaquePointer) else { return nil }
         return GObjectRef(borrowing: UnsafeMutableRawPointer(ptr))
+    }
+
+    /// The value stored with ``ListStore/append(value:)`` for this item, or `nil`
+    /// if the item holds none or it is of another type.
+    public func value<T>(as type: T.Type = T.self) -> T? {
+        item?.storedValue(as: type)
     }
 
     /// Whether this item is currently selected.

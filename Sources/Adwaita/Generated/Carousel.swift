@@ -88,10 +88,16 @@ public final class Carousel: Widget, Swipeable, Container {
     /// Returns the child widget at the given page index.
     ///
     /// - Parameter n: The zero-based index of the page to retrieve.
-    /// - Returns: The widget at position `n`.
+    /// - Returns: The widget at position `n`, which has to exist. See ``page(at:)``.
     @discardableResult
     public func getNthPage(_ n: Int) -> Widget {
         Widget(borrowing: UnsafeMutableRawPointer(adw_carousel_get_nth_page(opaquePointer, UInt32(n))))
+    }
+
+    /// The child at the given page index, or `nil` if there is no such page.
+    public func page(at index: Int) -> Widget? {
+        guard index >= 0, index < Int(adw_carousel_get_n_pages(opaquePointer)) else { return nil }
+        return getNthPage(index)
     }
 
     /// Inserts a child widget at the given position in the carousel.

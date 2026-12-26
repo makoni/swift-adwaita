@@ -182,11 +182,17 @@ public final class TabView: Widget {
     /// Returns the page at the given position.
     ///
     /// - Parameter position: The zero-based index of the page.
-    /// - Returns: The ``TabPage`` at that position.
+    /// - Returns: The ``TabPage`` at that position, which has to exist. See ``page(at:)``.
     @discardableResult
     public func getNthPage(_ position: Int) -> TabPage {
         let ptr = adw_tab_view_get_nth_page(opaquePointer, Int32(position))!
         return TabPage(borrowing: UnsafeMutableRawPointer(ptr))
+    }
+
+    /// The page at the given position, or `nil` if there is no such page.
+    public func page(at position: Int) -> TabPage? {
+        guard position >= 0, position < Int(adw_tab_view_get_n_pages(opaquePointer)) else { return nil }
+        return getNthPage(position)
     }
 
     /// Returns the page for the given child widget.

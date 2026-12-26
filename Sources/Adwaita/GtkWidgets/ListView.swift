@@ -25,7 +25,7 @@ import GObjectSupport
 /// }
 /// factory.onBind { listItem in
 ///     let msg = messages[listItem.position]
-///     (listItem.child as? Label)?.text = msg.text
+///     listItem.child?.tryCast(Label.self)?.text = msg.text
 /// }
 ///
 /// // 4. Selection + View
