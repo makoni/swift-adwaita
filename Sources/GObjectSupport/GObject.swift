@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Sergey Armodin
 
 import CAdwaita
+import Dispatch
 import Foundation
 
 public extension GBindingFlags {
@@ -18,22 +19,6 @@ public extension GBindingFlags {
     }
 }
 
-private final class GObjectLifetimeObserver: @unchecked Sendable {
-    private var state: Int32 = 1
-
-    var isAlive: Bool {
-        g_atomic_int_get(&state) != 0
-    }
-
-    func markFinalized() {
-        g_atomic_int_set(&state, 0)
-    }
-
-    func consumeAliveFlag() -> Bool {
-        g_atomic_int_compare_and_exchange(&state, 1, 0) != 0
-    }
-}
-
 /// Toggle-reference state of the one wrapper that represents a GObject.
 ///
 /// The wrapper holds a toggle reference instead of a normal one. While anything
@@ -41,46 +26,82 @@ private final class GObjectLifetimeObserver: @unchecked Sendable {
 /// toplevel list…) GLib reports "not the last reference" and the wrapper keeps
 /// itself alive; once the toggle reference is the only one left it lets go, so
 /// the wrapper — and with it the object — lives only as long as Swift needs it.
-private final class GObjectToggleState: @unchecked Sendable {
-    unowned(unsafe) let wrapper: GObjectRef
+final class GObjectToggleState: @unchecked Sendable {
+    private unowned(unsafe) let wrapper: GObjectRef
+    private let object: UnsafeMutablePointer<GObject>
     private var isStrong: Int32 = 0
+    /// Cleared by the wrapper's deinit. Only used on the main actor.
+    private var isWrapperAlive = true
 
-    init(wrapper: GObjectRef) {
+    init(wrapper: GObjectRef, object: UnsafeMutablePointer<GObject>) {
         self.wrapper = wrapper
+        self.object = object
     }
 
-    /// Retains (`true`) or releases (`false`) the wrapper, at most once per
-    /// transition. Toggle notifications can arrive on any thread.
-    func setStrong(_ strong: Bool) {
-        if strong {
-            if g_atomic_int_compare_and_exchange(&isStrong, 0, 1) != 0 {
-                _ = Unmanaged.passUnretained(wrapper).retain()
-            }
-        } else if g_atomic_int_compare_and_exchange(&isStrong, 1, 0) != 0 {
-            Self.release(Unmanaged.passUnretained(wrapper))
+    /// Something else references the object again: the wrapper keeps itself
+    /// alive. Notifications can arrive on any thread.
+    func otherReferenceAdded() {
+        if g_atomic_int_compare_and_exchange(&isStrong, 0, 1) != 0 {
+            _ = Unmanaged.passUnretained(wrapper).retain()
         }
     }
 
-    /// Releasing may run the wrapper's deinit, which hops to the main actor
-    /// through libdispatch when it is not already on it. A toggle can come
-    /// from a thread GLib or GTK runs on its own, and while that thread is
-    /// exiting: GTK keeps a thread's GL context in thread-local storage, and
-    /// the context's last reference to the display goes with the thread.
-    /// libdispatch is freeing the thread's caches at that point, and frees
-    /// the hop's memory twice. So a release outside both the main thread and
-    /// any Swift task waits for the GLib main loop; the reference held until
-    /// then keeps the wrapper alive, and a toggle back to strong in between
-    /// only adds a retain.
+    /// GLib reported the toggle reference to be the last one.
     ///
-    /// (A Swift task, not just "the main thread": under Swift Testing on
-    /// Linux the main actor runs on pool threads, which come and go.)
-    private static func release(_ wrapper: Unmanaged<GObjectRef>) {
-        guard Thread.isMainThread || withUnsafeCurrentTask(body: { $0 != nil }) else {
-            scheduleDeferredBoxRelease(wrapper.toOpaque())
+    /// GLib changes the count first and notifies after that, so by now the
+    /// report may be out of date: another thread drops its reference, the main
+    /// thread takes one, and only then does the first one's notification run.
+    /// Letting go on such a report would free the wrapper, and any Swift state
+    /// on it, of an object still in use. So the main thread decides, by the
+    /// count it finds; other threads leave the decision to its GLib loop.
+    ///
+    /// Deferring also keeps the wrapper's deinit off a thread that is exiting.
+    /// It hops to the main actor through libdispatch, which at that point is
+    /// freeing the thread's caches and would free the hop's memory twice. GTK
+    /// drops references there: a thread's GL context lives in thread-local
+    /// storage, and its last reference to the display goes with the thread.
+    func lastReferenceReported() {
+        if Self.isOnMainActor {
+            letGoIfUnreferenced()
             return
         }
-        wrapper.release()
+        g_idle_add_full(
+            G_PRIORITY_DEFAULT_IDLE,
+            { data in
+                guard let data else { return 0 }
+                let state = Unmanaged<GObjectToggleState>.fromOpaque(data).takeRetainedValue()
+                state.letGoIfUnreferenced()
+                return 0  // G_SOURCE_REMOVE
+            },
+            Unmanaged.passRetained(self).toOpaque(),
+            nil
+        )
     }
+
+    func wrapperIsGone() {
+        isWrapperAlive = false
+    }
+
+    private func letGoIfUnreferenced() {
+        guard isWrapperAlive, cadw_object_ref_count(object) == 1,
+            g_atomic_int_compare_and_exchange(&isStrong, 1, 0) != 0
+        else { return }
+        // May run the wrapper's deinit.
+        Unmanaged.passUnretained(wrapper).release()
+    }
+
+    /// The main thread, or whichever thread is running the main queue: under
+    /// Swift Testing on Linux those are pool threads, which come and go.
+    private static var isOnMainActor: Bool {
+        if Thread.isMainThread { return true }
+        return DispatchQueue.getSpecific(key: mainQueueKey) != nil
+    }
+
+    private static let mainQueueKey: DispatchSpecificKey<Void> = {
+        let key = DispatchSpecificKey<Void>()
+        DispatchQueue.main.setSpecific(key: key, value: ())
+        return key
+    }()
 }
 
 /// qdata key marking that a GObject already has its toggle-ref wrapper.
@@ -124,10 +145,8 @@ open class GObjectRef {
     /// Marked `nonisolated(unsafe)` because `g_object_ref`/`g_object_unref`
     /// are thread-safe (atomic ref counting), and we need access from `deinit`.
     public nonisolated(unsafe) let pointer: UnsafeMutableRawPointer
-    private let lifetimeObserver: GObjectLifetimeObserver
-    private let lifetimeObserverToken: UnsafeMutableRawPointer
     /// Set when this wrapper holds the object's toggle reference.
-    private nonisolated(unsafe) var toggleState: Unmanaged<GObjectToggleState>?
+    nonisolated(unsafe) private(set) var toggleState: Unmanaged<GObjectToggleState>?
 
     /// Takes ownership of a newly-created or transferred GObject.
     ///
@@ -136,28 +155,24 @@ open class GObjectRef {
     /// reference.
     public required init(raw pointer: UnsafeMutableRawPointer) {
         self.pointer = pointer
-        let observer = GObjectLifetimeObserver()
-        lifetimeObserver = observer
-        lifetimeObserverToken = Unmanaged.passRetained(observer).toOpaque()
         // Sink floating reference if present (GInitiallyUnowned subclasses)
         if g_object_is_floating(pointer) != 0 {
             g_object_ref_sink(pointer)
         }
         let object = pointer.assumingMemoryBound(to: GObject.self)
-        g_object_weak_ref(object, gobjectFinalizeTrampoline, lifetimeObserverToken)
 
         // The first wrapper of an object trades its reference for a toggle
         // reference; any later wrappers keep a plain one (GLib only reports
         // toggles while there is exactly one toggle reference).
         guard g_object_get_qdata(object, toggleWrapperQuark) == nil else { return }
-        let state = Unmanaged.passRetained(GObjectToggleState(wrapper: self))
+        let state = Unmanaged.passRetained(GObjectToggleState(wrapper: self, object: object))
         toggleState = state
         g_object_set_qdata(object, toggleWrapperQuark, Unmanaged.passUnretained(self).toOpaque())
         g_object_add_toggle_ref(object, gobjectToggleNotify, state.toOpaque())
         // Assume someone else references the object too; if our own reference
         // was the only other one, dropping it below reports "last reference"
         // and the wrapper goes back to being owned by Swift alone.
-        state.takeUnretainedValue().setStrong(true)
+        state.takeUnretainedValue().otherReferenceAdded()
         g_object_unref(pointer)
     }
 
@@ -171,20 +186,17 @@ open class GObjectRef {
     }
 
     isolated deinit {
-        guard lifetimeObserver.consumeAliveFlag() else {
-            toggleState?.release()
+        // The wrapper owns a reference, so the object is still there, even if
+        // it has been disposed.
+        guard let toggleState else {
+            g_object_unref(pointer)
             return
         }
+        toggleState.takeUnretainedValue().wrapperIsGone()
         let object = pointer.assumingMemoryBound(to: GObject.self)
-        g_object_weak_unref(object, gobjectFinalizeTrampoline, lifetimeObserverToken)
-        Unmanaged<GObjectLifetimeObserver>.fromOpaque(lifetimeObserverToken).release()
-        if let toggleState {
-            g_object_set_qdata(object, toggleWrapperQuark, nil)
-            g_object_remove_toggle_ref(object, gobjectToggleNotify, toggleState.toOpaque())
-            toggleState.release()
-        } else {
-            g_object_unref(pointer)
-        }
+        g_object_set_qdata(object, toggleWrapperQuark, nil)
+        g_object_remove_toggle_ref(object, gobjectToggleNotify, toggleState.toOpaque())
+        toggleState.release()
     }
 
     /// Returns the raw pointer cast to a typed GObject subtype pointer.
@@ -251,16 +263,14 @@ open class GObjectRef {
     }
 }
 
-private let gobjectFinalizeTrampoline:
-    @convention(c) (UnsafeMutableRawPointer?, UnsafeMutablePointer<GObject>?) -> Void = { data, _ in
-        guard let data else { return }
-        let observer = Unmanaged<GObjectLifetimeObserver>.fromOpaque(data).takeRetainedValue()
-        observer.markFinalized()
-    }
-
 private let gobjectToggleNotify:
     @convention(c) (UnsafeMutableRawPointer?, UnsafeMutablePointer<GObject>?, gboolean) -> Void = {
         data, _, isLastRef in
         guard let data else { return }
-        Unmanaged<GObjectToggleState>.fromOpaque(data).takeUnretainedValue().setStrong(isLastRef == 0)
+        let state = Unmanaged<GObjectToggleState>.fromOpaque(data).takeUnretainedValue()
+        if isLastRef != 0 {
+            state.lastReferenceReported()
+        } else {
+            state.otherReferenceAdded()
+        }
     }

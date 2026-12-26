@@ -51,4 +51,39 @@ struct ToggleReferenceTests {
         spinMainLoop(until: { weakWrapper == nil })
         #expect(weakWrapper == nil)
     }
+
+    @Test("a report of the last reference that is out of date leaves the wrapper alone") @MainActor
+    func staleLastReferenceReportKeepsTheWrapper() throws {
+        weak var weakWrapper: GObjectRef?
+        var pointer: UnsafeMutableRawPointer?
+        do {
+            let object = Self.makeObject()
+            g_object_ref(object.pointer)  // e.g. a list model took it meanwhile
+            pointer = object.pointer
+            weakWrapper = object
+            let state = try #require(object.toggleState).takeUnretainedValue()
+            state.lastReferenceReported()
+        }
+        #expect(weakWrapper != nil)
+        g_object_unref(pointer)
+        #expect(weakWrapper == nil)
+    }
+
+    @Test("a disposed object is still freed with its last reference") @MainActor
+    func disposedObjectIsFinalized() {
+        let finalized = UnsafeMutablePointer<Bool>.allocate(capacity: 1)
+        finalized.initialize(to: false)
+        defer { finalized.deallocate() }
+        do {
+            let object = Self.makeObject()
+            // Object data goes when the object is finalized, not when it is
+            // disposed as weak references do.
+            g_object_set_data_full(object.gobjectPointer, "finalized", finalized) { data in
+                data?.assumingMemoryBound(to: Bool.self).pointee = true
+            }
+            g_object_run_dispose(object.gobjectPointer)
+            #expect(!finalized.pointee)
+        }
+        #expect(finalized.pointee)
+    }
 }
