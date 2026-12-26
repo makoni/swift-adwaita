@@ -233,5 +233,27 @@ final class ImageLoadingXCTests: XCTestCase {
         XCTAssertNotNil(secondPaintable)
         XCTAssertTrue(firstPaintable != secondPaintable)
     }
+
+    @MainActor func test_animatedImagePlayerAdvanceFrameShowsTheNextFrame() throws {
+        ensureAdwInit()
+        let url = Self.writeFixture(Self.animatedGIFBytes, suffix: ".gif")
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        let picture = Adwaita.Picture()
+        let player = try XCTUnwrap(try AnimatedImagePlayer(contentsOf: url, displayedBy: picture))
+        func pixels() throws -> [UInt8] {
+            let paintable = try XCTUnwrap(gtk_picture_get_paintable(OpaquePointer(picture.pointer)))
+            var bytes = [UInt8](repeating: 0, count: 2 * 2 * 4)
+            gdk_texture_download(paintable, &bytes, 8)
+            return bytes
+        }
+
+        let first = try pixels()
+        player.advanceFrame()
+        let second = try pixels()
+        XCTAssertTrue(second != first)
+        player.advanceFrame()
+        XCTAssertTrue(try pixels() == first, "the two-frame animation loops")
+    }
 }
 #endif

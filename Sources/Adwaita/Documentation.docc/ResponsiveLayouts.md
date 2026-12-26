@@ -26,7 +26,7 @@ let condition = BreakpointCondition(parse: "max-width: 500sp")
 let bp = Breakpoint(condition: condition)
 
 // Change properties when the breakpoint activates
-bp.addSetter(cardsBox, property: .orientation, value: 1)  // vertical
+bp.addSetter(cardsBox, property: .orientation, value: .vertical)
 bp.addSetter(cardsBox, property: .spacing, value: 8)
 
 // Optional callbacks

@@ -73,7 +73,8 @@ public final class Entry: Widget {
         }
         set {
             let buf = gtk_entry_get_buffer(castedPointer())
-            gtk_entry_buffer_set_text(buf, newValue, Int32(newValue.utf8.count))
+            // The length counts characters, not bytes; -1 means "up to the NUL".
+            gtk_entry_buffer_set_text(buf, newValue, -1)
         }
     }
 

@@ -42,7 +42,7 @@ public final class CustomSorter: GObjectRef {
                 let objA = GObjectRef(borrowing: UnsafeMutableRawPointer(mutating: a))
                 let objB = GObjectRef(borrowing: UnsafeMutableRawPointer(mutating: b))
                 return MainActor.assumeIsolated {
-                    gint(box.closure(objA, objB))
+                    gint(box.closure(objA, objB).signum())
                 }
             },
             boxPtr,

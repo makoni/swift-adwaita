@@ -38,22 +38,45 @@ public final class Calendar: Widget {
         super.init(raw: pointer)
     }
 
-    private func setDate(year: Int, month: Int, day: Int) {
-        guard let dt = g_date_time_new_local(Int32(year), Int32(month), Int32(day), 0, 0, 0) else { return }
+    /// Selects a date.
+    ///
+    /// Use this rather than setting ``year``, ``month`` and ``day`` one after
+    /// another, where each step has to be a valid date.
+    ///
+    /// - Parameters:
+    ///   - year: The year, 1–9999.
+    ///   - month: The month, 1–12.
+    ///   - day: The day of the month, starting at 1.
+    /// - Returns: `false`, leaving the selection as it is, if there is no such date.
+    @discardableResult
+    public func setDate(year: Int, month: Int, day: Int) -> Bool {
+        guard
+            let dt = g_date_time_new_local(
+                Int32(clamping: year), Int32(clamping: month), Int32(clamping: day), 0, 0, 0)
+        else { return false }
         swiftadw_gtk_calendar_set_date_compat(opaquePointer, dt)
         g_date_time_unref(dt)
+        return true
     }
 
-    /// The selected year.
+    /// Changes the year or month, moving the day back to the last one of a
+    /// shorter month: 31 January becomes 28 or 29 February.
+    private func setMonth(year: Int, month: Int) {
+        guard (1 ... 9999).contains(year), (1 ... 12).contains(month) else { return }
+        let lastDay = g_date_get_days_in_month(GDateMonth(rawValue: numericCast(month)), GDateYear(year))
+        setDate(year: year, month: month, day: min(day, Int(lastDay)))
+    }
+
+    /// The selected year. The day moves back if the month is shorter that year.
     public var year: Int {
         get { Int(gtk_calendar_get_year(opaquePointer)) }
-        set { setDate(year: newValue, month: month, day: day) }
+        set { setMonth(year: newValue, month: month) }
     }
 
-    /// The selected month (1–12).
+    /// The selected month (1–12). The day moves back if the new month is shorter.
     public var month: Int {
         get { Int(gtk_calendar_get_month(opaquePointer)) + 1 }
-        set { setDate(year: year, month: newValue, day: day) }
+        set { setMonth(year: year, month: newValue) }
     }
 
     /// The selected day of the month (1–31).

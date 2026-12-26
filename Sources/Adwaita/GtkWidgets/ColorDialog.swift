@@ -126,7 +126,7 @@ public final class ColorDialog: GObjectRef {
         try await ColorDialog.retype {
             try await withCheckedThrowingContinuation { continuation in
                 let box = DialogAsyncSupport.retainBox(continuation)
-                let parentPtr = parent.flatMap { cadw_cast_window($0.pointer) }
+                let parentPtr = transientParentPointer(parent)
                 let callback: GAsyncReadyCallback = { source, result, userData in
                     ColorDialog.finishColor(userData: userData, source: source, result: result)
                 }
@@ -158,7 +158,7 @@ public final class ColorDialog: GObjectRef {
         completion: @escaping @MainActor (Result<RGBA?, GLibError>) -> Void
     ) {
         let box = DialogAsyncSupport.retainBox(completion)
-        let parentPtr = parent.flatMap { cadw_cast_window($0.pointer) }
+        let parentPtr = transientParentPointer(parent)
         let callback: GAsyncReadyCallback = { source, result, userData in
             ColorDialog.finishColorCallback(userData: userData, source: source, result: result)
         }

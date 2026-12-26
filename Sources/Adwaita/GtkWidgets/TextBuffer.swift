@@ -222,9 +222,13 @@ public final class TextBuffer: GObjectRef {
     /// Creates and registers a text tag with the given name.
     ///
     /// Returns the tag for further property configuration via GObject properties.
+    /// If the buffer already has a tag with that name, returns that tag.
     public func createTag(name: String?) -> TextTag {
-        let tag = TextTag(name: name)
         let table = gtk_text_buffer_get_tag_table(bufferPointer)!
+        if let name, let existing = gtk_text_tag_table_lookup(table, name) {
+            return TextTag(borrowing: UnsafeMutableRawPointer(existing))
+        }
+        let tag = TextTag(name: name)
         gtk_text_tag_table_add(table, tag.castedPointer())
         return tag
     }

@@ -100,7 +100,7 @@ public final class FileDialog: GObjectRef {
                 let box = DialogAsyncSupport.retainBox(continuation)
                 gtk_file_dialog_open(
                     self.opaquePointer,
-                    parent.map { cadw_cast_window($0.pointer) },
+                    transientParentPointer(parent),
                     nil,
                     { source, result, userData in
                         FileDialog.finishPath(
@@ -131,7 +131,7 @@ public final class FileDialog: GObjectRef {
                 let box = DialogAsyncSupport.retainBox(continuation)
                 gtk_file_dialog_save(
                     self.opaquePointer,
-                    parent.map { cadw_cast_window($0.pointer) },
+                    transientParentPointer(parent),
                     nil,
                     { source, result, userData in
                         FileDialog.finishPath(
@@ -163,7 +163,7 @@ public final class FileDialog: GObjectRef {
                 let box = DialogAsyncSupport.retainBox(continuation)
                 gtk_file_dialog_select_folder(
                     self.opaquePointer,
-                    parent.map { cadw_cast_window($0.pointer) },
+                    transientParentPointer(parent),
                     nil,
                     { source, result, userData in
                         FileDialog.finishPath(
@@ -194,7 +194,7 @@ public final class FileDialog: GObjectRef {
         let box = DialogAsyncSupport.retainBox(completion)
         gtk_file_dialog_open(
             opaquePointer,
-            parent.map { cadw_cast_window($0.pointer) },
+            transientParentPointer(parent),
             nil,
             { source, result, userData in
                 FileDialog.finishPathCallback(
@@ -219,7 +219,7 @@ public final class FileDialog: GObjectRef {
         let box = DialogAsyncSupport.retainBox(completion)
         gtk_file_dialog_save(
             opaquePointer,
-            parent.map { cadw_cast_window($0.pointer) },
+            transientParentPointer(parent),
             nil,
             { source, result, userData in
                 FileDialog.finishPathCallback(
@@ -244,7 +244,7 @@ public final class FileDialog: GObjectRef {
         let box = DialogAsyncSupport.retainBox(completion)
         gtk_file_dialog_select_folder(
             opaquePointer,
-            parent.map { cadw_cast_window($0.pointer) },
+            transientParentPointer(parent),
             nil,
             { source, result, userData in
                 FileDialog.finishPathCallback(

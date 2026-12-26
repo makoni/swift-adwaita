@@ -63,10 +63,18 @@ public final class Breakpoint: GObjectRef {
     }
 
     /// Adds a setter that changes a string property when the breakpoint is applied.
+    ///
+    /// For an enum property, `value` is the value's nickname, e.g. `"vertical"`
+    /// for `.orientation`.
     public func addSetter(_ object: GObjectRef, property: PropertyName, value: String) {
         var gval = GValue()
-        g_value_init(&gval, cadw_type_string())
-        g_value_set_string(&gval, value)
+        if let enumType = enumType(of: property, on: object), let number = enumValue(named: value, in: enumType) {
+            g_value_init(&gval, enumType)
+            g_value_set_enum(&gval, number)
+        } else {
+            g_value_init(&gval, cadw_type_string())
+            g_value_set_string(&gval, value)
+        }
         adw_breakpoint_add_setter(
             opaquePointer,
             object.pointer.assumingMemoryBound(to: GObject.self),
@@ -74,6 +82,31 @@ public final class Breakpoint: GObjectRef {
             &gval
         )
         g_value_unset(&gval)
+    }
+
+    /// Adds a setter that changes an orientation when the breakpoint is applied.
+    ///
+    /// ```swift
+    /// bp.addSetter(box, property: .orientation, value: .vertical)
+    /// ```
+    public func addSetter(_ object: GObjectRef, property: PropertyName, value: GtkOrientation) {
+        addSetter(object, property: property, value: Int(value.rawValue))
+    }
+
+    /// The type of an enum property, or `nil` for any other property.
+    private func enumType(of property: PropertyName, on object: GObjectRef) -> GType? {
+        let objectClass = UnsafeMutableRawPointer(object.gobjectPointer.pointee.g_type_instance.g_class)
+            .assumingMemoryBound(to: GObjectClass.self)
+        guard let spec = g_object_class_find_property(objectClass, property.name) else { return nil }
+        let type = spec.pointee.value_type
+        // G_TYPE_ENUM is a macro Swift does not import: 12 << G_TYPE_FUNDAMENTAL_SHIFT.
+        return g_type_fundamental(type) == 12 << 2 ? type : nil
+    }
+
+    private func enumValue(named nick: String, in type: GType) -> gint? {
+        guard let enumClass = g_type_class_ref(type) else { return nil }
+        defer { g_type_class_unref(enumClass) }
+        return g_enum_get_value_by_nick(enumClass.assumingMemoryBound(to: GEnumClass.self), nick)?.pointee.value
     }
 
     /// Adds a setter that changes a double property when the breakpoint is applied.
@@ -94,7 +127,7 @@ public final class Breakpoint: GObjectRef {
     ///
     /// ```swift
     /// let bp = Breakpoint.minWidth(500)
-    /// bp.addSetter(box, property: .orientation, value: "vertical")
+    /// bp.addSetter(box, property: .orientation, value: .vertical)
     /// window.addBreakpoint(bp)
     /// ```
     public static func minWidth(_ width: Double, unit: AdwLengthUnit = .sp) -> Breakpoint {

@@ -68,6 +68,41 @@ func gTypeName(ofInstance pointer: OpaquePointer) -> String {
     gTypeName(ofInstance: UnsafeMutableRawPointer(pointer))
 }
 
+/// Emits a signal the way GTK does, with `arguments` in the signal's own
+/// types, so the connected trampoline runs with the real C signature.
+/// Connecting alone never exercises it.
+@MainActor
+@discardableResult
+func emitSignal(_ object: GObjectRef, _ name: String, _ arguments: [GValueRef] = [], returning: GType? = nil) -> Bool {
+    let type = gTypeOf(object)
+    var values = [GValue()]
+    g_value_init(&values[0], type)
+    g_value_set_object(&values[0], object.pointer)
+    for argument in arguments {
+        var argument = argument
+        values.append(argument.withUnsafePointer { $0.pointee })
+    }
+    defer { g_value_unset(&values[0]) }
+    let id = g_signal_lookup(name, type)
+    precondition(id != 0, "\(gTypeName(of: object)) has no signal \(name)")
+    guard let returning else {
+        g_signal_emitv(values, id, 0, nil)
+        return true
+    }
+    var result = GValue()
+    g_value_init(&result, returning)
+    g_signal_emitv(values, id, 0, &result)
+    return g_value_get_boolean(&result) != 0
+}
+
+/// Gives a widget outside any window a size, as its parent would.
+@MainActor
+func allocate(_ widget: Widget, width: Int, height: Int) {
+    gtk_widget_measure(widget.widgetPointer, GTK_ORIENTATION_HORIZONTAL, -1, nil, nil, nil, nil)
+    gtk_widget_measure(widget.widgetPointer, GTK_ORIENTATION_VERTICAL, Int32(width), nil, nil, nil, nil)
+    gtk_widget_allocate(widget.widgetPointer, Int32(width), Int32(height), -1, nil)
+}
+
 // MARK: - GLib warning capture
 
 /// Warnings and criticals GLib logged while ``recordingGLibWarnings(_:)`` ran.

@@ -42,7 +42,7 @@ public extension SourceLanguageID {
     static let shell: Self = "sh"
     static let c: Self = "c"
     static let cpp: Self = "cpp"
-    static let csharp: Self = "csharp"
+    static let csharp: Self = "c-sharp"
     static let go: Self = "go"
     static let java: Self = "java"
     static let kotlin: Self = "kotlin"

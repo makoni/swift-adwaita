@@ -65,8 +65,9 @@ public final class Carousel: Widget, Swipeable, Container {
 
     /// The spring animation parameters used for scroll transitions.
     public var scrollParams: SpringParams {
-        // getter is transfer-full: we own the returned ref
-        get { SpringParams(raw: adw_carousel_get_scroll_params(opaquePointer)) }
+        // The GIR annotates the getter transfer-full, but it returns the
+        // carousel's own pointer without adding a reference.
+        get { SpringParams(borrowing: adw_carousel_get_scroll_params(opaquePointer)) }
         // setter is transfer-none: C side refs internally
         set { adw_carousel_set_scroll_params(opaquePointer, newValue.pointer) }
     }

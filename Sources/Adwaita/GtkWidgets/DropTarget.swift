@@ -268,6 +268,10 @@ private func droppedFileURLs(from value: UnsafePointer<GValue>) -> [URL] {
             if let path = g_file_get_path(file) {
                 urls.append(URL(fileURLWithPath: String(cString: path)))
                 g_free(path)
+            } else if let uri = g_file_get_uri(file) {
+                // No local path: a remote location such as sftp://.
+                if let url = URL(string: String(cString: uri)) { urls.append(url) }
+                g_free(uri)
             }
         }
         node = current.pointee.next

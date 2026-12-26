@@ -200,7 +200,7 @@ public final class ListBox: Widget, Container {
                         box.closure(
                             ListBoxRow(borrowing: UnsafeMutableRawPointer(row1)),
                             ListBoxRow(borrowing: UnsafeMutableRawPointer(row2))
-                        ))
+                        ).signum())
                 }
             },
             box,

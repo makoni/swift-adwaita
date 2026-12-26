@@ -377,7 +377,7 @@ let path = try await dialog.open(parent: window) // ok in XCTest, don't do this 
 
 ```swift
 let bp = Breakpoint.maxWidth(500)
-bp.addSetter(box, property: .custom("orientation"), value: "vertical")
+bp.addSetter(box, property: .orientation, value: .vertical)
 bp.onApply { sidebar.visible = false }
 bp.onUnapply { sidebar.visible = true }
 window.addBreakpoint(bp)

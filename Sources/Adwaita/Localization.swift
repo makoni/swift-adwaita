@@ -304,6 +304,7 @@ public func setLanguage(
     _ language: String?,
     localeCandidates: [String]? = nil
 ) -> Bool {
+    LocalizationState.captureSessionLanguage()
     guard let language, !language.isEmpty else {
         LocalizationState.selectedLanguage = nil
         if let sessionLanguage = LocalizationState.sessionLanguage {
