@@ -222,9 +222,16 @@ struct APIAdditionTests {
         dialog.closeResponse = "cancel"
         var responses: [String] = []
         dialog.choose(parent: window) { responses.append($0) }
+        // libadwaita opens the dialog on its second frame, and 1.5 ignores a
+        // close before that.
+        var ticks = 0
+        dialog.addTickCallback {
+            ticks += 1
+            return ticks < 3
+        }
+        spinMainLoop(until: { ticks >= 3 })
         dialog.forceClose()
-        let deadline = Date().addingTimeInterval(5)
-        while responses.isEmpty, Date() < deadline { g_main_context_iteration(nil, 0) }
+        spinMainLoop(until: { !responses.isEmpty })
         #expect(responses == ["cancel"])
         window.destroy()
     }
