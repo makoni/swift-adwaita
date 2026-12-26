@@ -55,10 +55,17 @@ public final class NavigationView: Widget, Swipeable {
 
     /// Whether all pages are the same width. When `true`, the navigation view
     /// allocates the width of the widest page to all pages.
+    /// - Note: Before libadwaita 1.7 this is `false` and setting it does nothing.
     /// - Since: libadwaita 1.7
     public var hhomogeneous: Bool {
-        get { adw_navigation_view_get_hhomogeneous(opaquePointer) != 0 }
-        set { adw_navigation_view_set_hhomogeneous(opaquePointer, newValue ? 1 : 0) }
+        get {
+            guard AdwaitaVersion.isAtLeast(1, 7) else { return false }
+            return adw_navigation_view_get_hhomogeneous(opaquePointer) != 0
+        }
+        set {
+            guard AdwaitaVersion.isAtLeast(1, 7) else { return }
+            adw_navigation_view_set_hhomogeneous(opaquePointer, newValue ? 1 : 0)
+        }
     }
 
     /// Whether pressing Escape pops the current page. Defaults to `true`.
@@ -70,10 +77,17 @@ public final class NavigationView: Widget, Swipeable {
 
     /// Whether all pages are the same height. When `true`, the navigation view
     /// allocates the height of the tallest page to all pages.
+    /// - Note: Before libadwaita 1.7 this is `false` and setting it does nothing.
     /// - Since: libadwaita 1.7
     public var vhomogeneous: Bool {
-        get { adw_navigation_view_get_vhomogeneous(opaquePointer) != 0 }
-        set { adw_navigation_view_set_vhomogeneous(opaquePointer, newValue ? 1 : 0) }
+        get {
+            guard AdwaitaVersion.isAtLeast(1, 7) else { return false }
+            return adw_navigation_view_get_vhomogeneous(opaquePointer) != 0
+        }
+        set {
+            guard AdwaitaVersion.isAtLeast(1, 7) else { return }
+            adw_navigation_view_set_vhomogeneous(opaquePointer, newValue ? 1 : 0)
+        }
     }
 
     /// The currently visible page on top of the navigation stack (read-only).
@@ -84,9 +98,9 @@ public final class NavigationView: Widget, Swipeable {
     }
 
     /// The tag of the currently visible page (read-only).
-    /// - Since: libadwaita 1.7
     public var visiblePageTag: String? {
-        adw_navigation_view_get_visible_page_tag(opaquePointer).map { String(cString: $0) }
+        // Not adw_navigation_view_get_visible_page_tag(), which is new in 1.7.
+        visiblePage?.tag
     }
 
     /// Finds a page by its tag, or returns `nil` if no page has that tag.

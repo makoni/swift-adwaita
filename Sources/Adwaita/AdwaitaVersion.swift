@@ -10,7 +10,7 @@ import CAdwaita
 /// libadwaita but deploying to a system with an older version.
 ///
 /// ```swift
-/// if AdwaitaVersion.isAtLeast(1, 6) {
+/// if AdwaitaVersion.supports(1, 6) {
 ///     // Use 1.6+ APIs safely
 /// }
 /// ```
@@ -38,4 +38,13 @@ public enum AdwaitaVersion {
         return m > major || (m == major && (n > minor || (n == minor && p >= micro)))
     }
 
+    /// Returns `true` if both the installed libadwaita and the one this app was
+    /// built with are at least the given version.
+    ///
+    /// API newer than the headers used for the build is compiled out, so it does
+    /// nothing even where the installed library has it. Initializers of newer
+    /// classes, such as ``Spinner``, return `nil` in that case too.
+    public static func supports(_ major: Int, _ minor: Int) -> Bool {
+        cadw_adw_built_with(guint(major), guint(minor)) != 0 && isAtLeast(major, minor)
+    }
 }

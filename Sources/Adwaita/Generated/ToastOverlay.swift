@@ -63,7 +63,10 @@ public final class ToastOverlay: Widget {
     }
 
     /// Dismisses all currently displayed and queued toasts immediately.
+    ///
+    /// - Note: Before libadwaita 1.7 this does nothing.
     public func dismissAll() {
+        guard AdwaitaVersion.isAtLeast(1, 7) else { return }
         adw_toast_overlay_dismiss_all(opaquePointer)
     }
 

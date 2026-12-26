@@ -33,8 +33,7 @@ public final class LayoutSlot: Widget {
 
     /// Creates a new `LayoutSlot`. Returns `nil` if libadwaita < 1.6.
     public init?(id: String) {
-        guard AdwaitaVersion.isAtLeast(1, 6) else { return nil }
-        let ptr = cadw_layout_slot_new(id)!
+        guard AdwaitaVersion.isAtLeast(1, 6), let ptr = cadw_layout_slot_new(id) else { return nil }
         super.init(raw: UnsafeMutableRawPointer(ptr))
     }
 

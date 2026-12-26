@@ -35,8 +35,7 @@ public final class MultiLayoutView: Widget {
 
     /// Creates a new `MultiLayoutView`. Returns `nil` if libadwaita < 1.6.
     public init?() {
-        guard AdwaitaVersion.isAtLeast(1, 6) else { return nil }
-        let ptr = cadw_multi_layout_view_new()!
+        guard AdwaitaVersion.isAtLeast(1, 6), let ptr = cadw_multi_layout_view_new() else { return nil }
         super.init(raw: UnsafeMutableRawPointer(ptr))
     }
 

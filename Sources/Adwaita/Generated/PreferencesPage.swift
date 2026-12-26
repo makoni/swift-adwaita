@@ -37,13 +37,16 @@ public class PreferencesPage: Widget {
     }
 
     /// The banner widget displayed at the top of the page, above all groups.
+    /// - Note: Before libadwaita 1.7 this is `nil` and setting it does nothing.
     /// - Since: libadwaita 1.7
     public var banner: Banner? {
         get {
-            adw_preferences_page_get_banner(castedPointer() as UnsafeMutablePointer<AdwPreferencesPage>)
+            guard AdwaitaVersion.isAtLeast(1, 7) else { return nil }
+            return adw_preferences_page_get_banner(castedPointer() as UnsafeMutablePointer<AdwPreferencesPage>)
                 .map { Banner(borrowing: UnsafeMutableRawPointer($0)) }
         }
         set {
+            guard AdwaitaVersion.isAtLeast(1, 7) else { return }
             adw_preferences_page_set_banner(
                 castedPointer() as UnsafeMutablePointer<AdwPreferencesPage>,
                 newValue?.opaquePointer
@@ -67,14 +70,17 @@ public class PreferencesPage: Widget {
     }
 
     /// Whether the description text is horizontally centered on the page.
+    /// - Note: Before libadwaita 1.6 this is `false` and setting it does nothing.
     /// - Since: libadwaita 1.6
     public var descriptionCentered: Bool {
         get {
-            adw_preferences_page_get_description_centered(
+            guard AdwaitaVersion.isAtLeast(1, 6) else { return false }
+            return adw_preferences_page_get_description_centered(
                 castedPointer() as UnsafeMutablePointer<AdwPreferencesPage>
             ) != 0
         }
         set {
+            guard AdwaitaVersion.isAtLeast(1, 6) else { return }
             adw_preferences_page_set_description_centered(
                 castedPointer() as UnsafeMutablePointer<AdwPreferencesPage>,
                 newValue ? 1 : 0
@@ -136,10 +142,15 @@ public class PreferencesPage: Widget {
     }
 
     /// Returns the preferences group at the given index.
+    ///
+    /// - Note: Before libadwaita 1.8 this returns `nil`.
     @discardableResult
     public func getGroup(_ index: Int) -> PreferencesGroup? {
-        adw_preferences_page_get_group(castedPointer() as UnsafeMutablePointer<AdwPreferencesPage>, UInt32(index))
-            .map { PreferencesGroup(borrowing: UnsafeMutableRawPointer($0)) }
+        guard AdwaitaVersion.isAtLeast(1, 8) else { return nil }
+        return adw_preferences_page_get_group(
+            castedPointer() as UnsafeMutablePointer<AdwPreferencesPage>, UInt32(index)
+        )
+        .map { PreferencesGroup(borrowing: UnsafeMutableRawPointer($0)) }
     }
 
     /// Scrolls the page content back to the top.

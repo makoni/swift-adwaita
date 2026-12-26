@@ -14,10 +14,15 @@ any supported version — newer features simply return `nil` on older systems.
 Use `AdwaitaVersion` to check what's available at runtime:
 
 ```swift
-if AdwaitaVersion.isAtLeast(1, 6) {
+if AdwaitaVersion.supports(1, 6) {
     // libadwaita 1.6+ features are available
 }
 ```
+
+`supports` needs both the installed libadwaita and the one the app was built
+with to be new enough: API missing from the headers is compiled out.
+`isAtLeast` looks at the installed library only. Where a class is not supported
+its initializer returns `nil`, and a property reports its default.
 
 ### libadwaita 1.5 (baseline)
 

@@ -209,10 +209,12 @@ public final class AboutDialog: Dialog {
 
     /// Adds another application to the "Other Applications" section.
     ///
+    /// - Note: Before libadwaita 1.7 this does nothing.
     /// - Parameter appid: The application ID of the other app.
     /// - Parameter name: The display name of the other app.
     /// - Parameter summary: A one-line description of the other app.
     public func addOtherApp(_ appid: String, name: String, summary: String) {
+        guard AdwaitaVersion.isAtLeast(1, 7) else { return }
         adw_about_dialog_add_other_app(opaquePointer, appid, name, summary)
     }
 

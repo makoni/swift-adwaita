@@ -182,7 +182,7 @@ final class AdwWidgetXCTests: XCTestCase {
 
     @MainActor func test_alertDialogPreferWideLayout() {
         ensureAdwInit()
-        guard AdwaitaVersion.isAtLeast(1, 6) else { return }
+        guard AdwaitaVersion.supports(1, 6) else { return }
         let dialog = AlertDialog(heading: "Test", body: "Body")
         dialog.preferWideLayout = true
         XCTAssertTrue(dialog.preferWideLayout == true)

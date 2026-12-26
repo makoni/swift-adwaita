@@ -49,10 +49,17 @@ public class Window: GtkWindow {
 
     /// Whether the adaptive preview mode is enabled, allowing interactive testing of breakpoints at different window
     /// sizes.
+    /// - Note: Before libadwaita 1.7 this is `false` and setting it does nothing.
     /// - Since: libadwaita 1.7
     public var adaptivePreview: Bool {
-        get { adw_window_get_adaptive_preview(castedPointer() as UnsafeMutablePointer<AdwWindow>) != 0 }
-        set { adw_window_set_adaptive_preview(castedPointer() as UnsafeMutablePointer<AdwWindow>, newValue ? 1 : 0) }
+        get {
+            guard AdwaitaVersion.isAtLeast(1, 7) else { return false }
+            return adw_window_get_adaptive_preview(castedPointer() as UnsafeMutablePointer<AdwWindow>) != 0
+        }
+        set {
+            guard AdwaitaVersion.isAtLeast(1, 7) else { return }
+            adw_window_set_adaptive_preview(castedPointer() as UnsafeMutablePointer<AdwWindow>, newValue ? 1 : 0)
+        }
     }
 
     /// The top-level content widget displayed inside the window.

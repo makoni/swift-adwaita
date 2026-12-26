@@ -42,10 +42,11 @@ public final class ShortcutsDialog: Dialog {
 
     /// Creates a new `ShortcutsDialog`.
     ///
-    /// - Note: Requires libadwaita 1.8+. Use ``isAvailable`` to check at runtime.
+    /// - Note: Requires libadwaita 1.8+. Without it, as ``isAvailable`` tells,
+    ///   this is an empty dialog and ``add(_:)`` does nothing.
     override public init() {
         let ptr =
-            if let p = adw_shortcuts_dialog_new() {
+            if Self.isAvailable, let p = adw_shortcuts_dialog_new() {
                 UnsafeMutableRawPointer(p)
             } else {
                 UnsafeMutableRawPointer(adw_dialog_new()!)
@@ -53,13 +54,15 @@ public final class ShortcutsDialog: Dialog {
         super.init(raw: ptr)
     }
 
-    /// Whether `ShortcutsDialog` is available on the running libadwaita version (1.8+).
+    /// Whether `ShortcutsDialog` is available: both the installed libadwaita and
+    /// the one the app was built with are 1.8 or newer.
     public static var isAvailable: Bool {
-        AdwaitaVersion.isAtLeast(1, 8)
+        AdwaitaVersion.supports(1, 8)
     }
 
     /// Adds a section (transfer-full: adds a ref before passing).
     public func add(_ section: ShortcutsSection) {
+        guard Self.isAvailable else { return }
         g_object_ref(section.pointer)
         adw_shortcuts_dialog_add(opaquePointer, section.opaquePointer)
     }
