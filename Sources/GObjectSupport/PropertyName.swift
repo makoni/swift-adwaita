@@ -49,7 +49,9 @@ public enum PropertyName: Sendable, Equatable {
     case subtitle
     case text
     case title
+    /// `tooltip`, which `Toggle` and `TabPage` have. A widget's is ``tooltipText``.
     case tooltip
+    case tooltipText
     case valign
     case value
     case vexpand
@@ -93,6 +95,7 @@ public enum PropertyName: Sendable, Equatable {
         case .text: "text"
         case .title: "title"
         case .tooltip: "tooltip"
+        case .tooltipText: "tooltip-text"
         case .valign: "valign"
         case .value: "value"
         case .vexpand: "vexpand"

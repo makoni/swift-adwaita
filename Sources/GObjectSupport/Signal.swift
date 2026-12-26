@@ -18,11 +18,31 @@ import Foundation
 /// import `GObjectSupport` directly.
 public final class SignalConnection: @unchecked Sendable {
     private var handlerID: gulong
-    private weak var source: GObjectRef?
+    /// The object itself, not its Swift wrapper: a wrapper from a lookup such
+    /// as `box.firstChild` is gone right after the call that connected through
+    /// it, while the handler lives on with the object. On the heap, because
+    /// GLib keeps the address.
+    private let source: UnsafeMutablePointer<GWeakRef>
+    /// Runs after ``disconnect()``, for a connection that keeps up others.
+    @MainActor package var onDisconnect: (() -> Void)?
 
     init(handlerID: gulong, source: GObjectRef) {
         self.handlerID = handlerID
-        self.source = source
+        self.source = .allocate(capacity: 1)
+        self.source.initialize(to: GWeakRef())
+        g_weak_ref_init(self.source, handlerID == 0 ? nil : source.pointer)
+    }
+
+    deinit {
+        g_weak_ref_clear(source)
+        source.deallocate()
+    }
+
+    /// Calls `body` with the object, unless it is gone.
+    private func withSource<R>(_ body: (UnsafeMutableRawPointer) -> R) -> R? {
+        guard let object = g_weak_ref_get(source) else { return nil }
+        defer { g_object_unref(object) }
+        return body(object)
     }
 
     /// Whether the handler is still connected: false once ``disconnect()``
@@ -30,20 +50,22 @@ public final class SignalConnection: @unchecked Sendable {
     /// signal name, for one).
     @MainActor
     public var isConnected: Bool {
-        guard handlerID != 0, let source else { return false }
-        return g_signal_handler_is_connected(source.pointer, handlerID) != 0
+        guard handlerID != 0 else { return false }
+        return withSource { g_signal_handler_is_connected($0, handlerID) != 0 } ?? false
     }
 
     /// Disconnects this signal handler.
     @MainActor
     public func disconnect() {
-        guard handlerID != 0, let source else { return }
-        guard g_signal_handler_is_connected(source.pointer, handlerID) != 0 else {
-            handlerID = 0
-            return
+        guard handlerID != 0 else { return }
+        withSource { object in
+            if g_signal_handler_is_connected(object, handlerID) != 0 {
+                g_signal_handler_disconnect(object, handlerID)
+            }
         }
-        g_signal_handler_disconnect(source.pointer, handlerID)
         handlerID = 0
+        onDisconnect?()
+        onDisconnect = nil
     }
 }
 
@@ -115,6 +137,11 @@ public enum SignalHelper {
             GConnectFlags(rawValue: 0)
         )
 
+        if handlerID == 0 {
+            // GLib refused, e.g. for a signal the type does not have, and
+            // does not call the destroy notify then.
+            Unmanaged<AnyObject>.fromOpaque(boxPtr).release()
+        }
         return SignalConnection(handlerID: handlerID, source: instance)
     }
 

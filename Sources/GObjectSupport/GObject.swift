@@ -223,6 +223,7 @@ open class GObjectRef {
     ///   - targetProperty: The name of the property on the target object.
     ///   - flags: Binding flags. Defaults to `.syncCreate` (sync on creation + one-way).
     /// - Returns: The binding, which can be used to unbind later.
+    /// - Precondition: Both properties exist, and GLib can bind them.
     @discardableResult
     public func bind(
         _ sourceProperty: PropertyName,
@@ -230,13 +231,23 @@ open class GObjectRef {
         property targetProperty: PropertyName,
         flags: GBindingFlags = .syncCreate
     ) -> OpaquePointer {
-        g_object_bind_property(
+        let binding: OpaquePointer? = g_object_bind_property(
             pointer,
             sourceProperty.name,
             target.pointer,
             targetProperty.name,
             flags
         )
+        guard let binding else {
+            func describe(_ object: GObjectRef, _ property: PropertyName) -> String {
+                let type = g_type_name_from_instance(object.pointer.assumingMemoryBound(to: GTypeInstance.self))
+                return "\(type.map { String(cString: $0) } ?? "?").\(property.name)"
+            }
+            preconditionFailure(
+                "Cannot bind \(describe(self, sourceProperty)) to \(describe(target, targetProperty)): "
+                    + "check that both properties exist")
+        }
+        return binding
     }
 }
 

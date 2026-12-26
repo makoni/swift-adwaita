@@ -3,10 +3,29 @@
 
 import CAdwaita
 
+/// Owns one `GValue` and releases what it holds.
+private final class GValueStorage {
+    var value = GValue()
+
+    init(type: GType) {
+        g_value_init(&value, type)
+    }
+
+    init(copying other: GValueStorage) {
+        g_value_init(&value, other.value.g_type)
+        g_value_copy(&other.value, &value)
+    }
+
+    deinit {
+        g_value_unset(&value)
+    }
+}
+
 /// Swift-friendly wrapper around `GValue` for type-safe property access.
 ///
 /// `GValue` is GLib's generic value container. This helper provides
-/// ergonomic initializers and accessors for the most common types.
+/// ergonomic initializers and accessors for the most common types. It owns
+/// the value: a string is freed, and an object released, with the last copy.
 ///
 /// ```swift
 /// // Create typed values
@@ -25,71 +44,70 @@ import CAdwaita
 /// ```
 @MainActor
 public struct GValueRef {
-    private var gvalue: GValue
+    /// Shared between copies until one of them is written to.
+    private var storage: GValueStorage
 
     /// Creates an empty GValue of `type`, for GLib to fill in.
     init(type: GType) {
-        gvalue = GValue()
-        g_value_init(&gvalue, type)
+        storage = GValueStorage(type: type)
     }
 
     /// Creates a GValue holding a `String`.
     public init(_ value: String) {
-        gvalue = GValue()
-        g_value_init(&gvalue, cadw_type_string())
-        g_value_set_string(&gvalue, value)
+        storage = GValueStorage(type: cadw_type_string())
+        g_value_set_string(&storage.value, value)
     }
 
     /// Creates a GValue holding an `Int32`.
     public init(_ value: Int32) {
-        gvalue = GValue()
-        g_value_init(&gvalue, cadw_type_int())
-        g_value_set_int(&gvalue, value)
+        storage = GValueStorage(type: cadw_type_int())
+        g_value_set_int(&storage.value, value)
     }
 
     /// Creates a GValue holding a `UInt32`.
     public init(_ value: UInt32) {
-        gvalue = GValue()
-        g_value_init(&gvalue, cadw_type_uint())
-        g_value_set_uint(&gvalue, value)
+        storage = GValueStorage(type: cadw_type_uint())
+        g_value_set_uint(&storage.value, value)
     }
 
     /// Creates a GValue holding a `Bool`.
     public init(_ value: Bool) {
-        gvalue = GValue()
-        g_value_init(&gvalue, cadw_type_boolean())
-        g_value_set_boolean(&gvalue, value ? 1 : 0)
+        storage = GValueStorage(type: cadw_type_boolean())
+        g_value_set_boolean(&storage.value, value ? 1 : 0)
     }
 
     /// Creates a GValue holding a `Double`.
     public init(_ value: Double) {
-        gvalue = GValue()
-        g_value_init(&gvalue, cadw_type_double())
-        g_value_set_double(&gvalue, value)
+        storage = GValueStorage(type: cadw_type_double())
+        g_value_set_double(&storage.value, value)
     }
 
     /// Creates a GValue holding a `Float`.
     public init(_ value: Float) {
-        gvalue = GValue()
-        g_value_init(&gvalue, cadw_type_float())
-        g_value_set_float(&gvalue, value)
+        storage = GValueStorage(type: cadw_type_float())
+        g_value_set_float(&storage.value, value)
     }
 
     /// Creates a GValue holding a `Int64`.
     public init(_ value: Int64) {
-        gvalue = GValue()
-        g_value_init(&gvalue, cadw_type_int64())
-        g_value_set_int64(&gvalue, gint64(value))
+        storage = GValueStorage(type: cadw_type_int64())
+        g_value_set_int64(&storage.value, gint64(value))
     }
 
     /// Calls a closure with a pointer to the underlying `GValue`.
+    ///
+    /// The value stays owned by this wrapper: copy it with `g_value_copy` to
+    /// keep it longer than the call.
     public mutating func withUnsafePointer<R>(_ body: (UnsafePointer<GValue>) -> R) -> R {
-        Swift.withUnsafePointer(to: &gvalue, body)
+        Swift.withUnsafePointer(to: &storage.value, body)
     }
 
     /// Calls a closure with a mutable pointer to the underlying `GValue`.
     public mutating func withUnsafeMutablePointer<R>(_ body: (UnsafeMutablePointer<GValue>) -> R) -> R {
-        Swift.withUnsafeMutablePointer(to: &gvalue, body)
+        if !isKnownUniquelyReferenced(&storage) {
+            storage = GValueStorage(copying: storage)
+        }
+        return Swift.withUnsafeMutablePointer(to: &storage.value, body)
     }
 
     // MARK: - Getters
@@ -97,34 +115,34 @@ public struct GValueRef {
     /// Gets the stored `String` value, or `nil` if not a string.
     public var stringValue: String? {
         mutating get {
-            guard cadw_value_holds_string(&gvalue) != 0 else { return nil }
-            return g_value_get_string(&gvalue).map { String(cString: $0) }
+            guard cadw_value_holds_string(&storage.value) != 0 else { return nil }
+            return g_value_get_string(&storage.value).map { String(cString: $0) }
         }
     }
 
     /// Gets the stored `Int32` value.
     public var intValue: Int32 {
-        mutating get { g_value_get_int(&gvalue) }
+        mutating get { g_value_get_int(&storage.value) }
     }
 
     /// Gets the stored `UInt32` value.
     public var uintValue: UInt32 {
-        mutating get { g_value_get_uint(&gvalue) }
+        mutating get { g_value_get_uint(&storage.value) }
     }
 
     /// Gets the stored `Bool` value.
     public var boolValue: Bool {
-        mutating get { g_value_get_boolean(&gvalue) != 0 }
+        mutating get { g_value_get_boolean(&storage.value) != 0 }
     }
 
     /// Gets the stored `Double` value.
     public var doubleValue: Double {
-        mutating get { g_value_get_double(&gvalue) }
+        mutating get { g_value_get_double(&storage.value) }
     }
 
     /// Gets the stored `Float` value.
     public var floatValue: Float {
-        mutating get { g_value_get_float(&gvalue) }
+        mutating get { g_value_get_float(&storage.value) }
     }
 }
 

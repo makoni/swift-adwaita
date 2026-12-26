@@ -141,8 +141,21 @@ public final class BreakpointCondition {
     }
 
     /// Creates a condition by parsing a string description.
+    ///
+    /// - Precondition: `string` is a valid condition. For one that may not be,
+    ///   use ``parsing(_:)``.
     public init(parse string: String) {
-        pointer = adw_breakpoint_condition_parse(string)!
+        guard let parsed = adw_breakpoint_condition_parse(string) else {
+            preconditionFailure("Not a breakpoint condition: \"\(string)\"")
+        }
+        pointer = parsed
+    }
+
+    /// Parses a string description such as `"max-width: 400sp"`.
+    ///
+    /// - Returns: The condition, or `nil` if `string` is not a valid one.
+    public static func parsing(_ string: String) -> BreakpointCondition? {
+        adw_breakpoint_condition_parse(string).map(BreakpointCondition.init(raw:))
     }
 
     /// Takes ownership of a raw pointer (caller transfers ownership to us).
