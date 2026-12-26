@@ -84,6 +84,8 @@ func emitSignal(_ object: GObjectRef, _ name: String, _ arguments: [GValueRef] =
     }
     defer { g_value_unset(&values[0]) }
     let id = g_signal_lookup(name, type)
+    // `values` borrows what the arguments own.
+    defer { withExtendedLifetime(arguments) {} }
     precondition(id != 0, "\(gTypeName(of: object)) has no signal \(name)")
     guard let returning else {
         g_signal_emitv(values, id, 0, nil)

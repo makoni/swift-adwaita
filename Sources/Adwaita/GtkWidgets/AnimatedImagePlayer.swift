@@ -50,9 +50,9 @@ public final class AnimatedImagePlayer {
     private var animation: OpaquePointer?
     private var iterator: OpaquePointer?
     private var timerSourceID: UInt32?
-    /// The iterator's position on its own clock, which moves by each frame's
-    /// delay. On the wall clock, a frame advanced early would be the same one.
-    private var frameTime: GTimeVal
+    /// The iterator's position, in milliseconds, on a clock that moves by each
+    /// frame's delay. On the wall clock, a frame advanced early would be the same one.
+    private var frameTime: Int64 = 0
 
     /// Creates a player for the animated image at `fileURL`, rendering frames
     /// into `picture`.
@@ -82,8 +82,7 @@ public final class AnimatedImagePlayer {
             g_object_unref(UnsafeMutableRawPointer(animation))
             return nil
         }
-        var startTime = GTimeVal(tv_sec: 0, tv_usec: 0)
-        guard let iterator = swiftadw_pixbuf_animation_get_iter(animation, &startTime) else {
+        guard let iterator = swiftadw_pixbuf_animation_get_iter(animation) else {
             g_object_unref(UnsafeMutableRawPointer(animation))
             throw ImageDecodingError.invalidData
         }
@@ -91,7 +90,6 @@ public final class AnimatedImagePlayer {
         self.picture = picture
         self.animation = animation
         self.iterator = iterator
-        frameTime = startTime
         metadata = Metadata(
             width: Int(swiftadw_pixbuf_animation_get_width(animation)),
             height: Int(swiftadw_pixbuf_animation_get_height(animation))
@@ -164,10 +162,8 @@ private extension AnimatedImagePlayer {
 
     func advanceFrame(reschedule: Bool) {
         guard let iterator else { return }
-        let microseconds = Int(frameTime.tv_usec) + frameDelay(of: iterator) * 1_000
-        frameTime.tv_sec += numericCast(microseconds / 1_000_000)
-        frameTime.tv_usec = numericCast(microseconds % 1_000_000)
-        _ = swiftadw_pixbuf_animation_iter_advance(iterator, &frameTime)
+        frameTime += Int64(frameDelay(of: iterator))
+        _ = swiftadw_pixbuf_animation_iter_advance(iterator, gint64(frameTime))
         renderCurrentFrame()
         if reschedule {
             scheduleNext()

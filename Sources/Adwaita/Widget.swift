@@ -526,8 +526,8 @@ open class Widget: GObjectRef, @preconcurrency CustomDebugStringConvertible {
 
     /// Connects a handler to GtkTextView's `paste-clipboard` signal.
     /// Only fires on widgets backed by a `GtkTextView` (e.g. ``TextView``
-    /// and ``SourceView``); attaching to other widget types will
-    /// connect successfully but never fire.
+    /// and ``SourceView``). Other widget types have no such signal: GLib logs
+    /// a critical, and the returned connection is not connected.
     ///
     /// To override the default text-paste behaviour from inside the
     /// handler, call ``stopSignalEmission(named:)`` with
@@ -631,7 +631,9 @@ open class Widget: GObjectRef, @preconcurrency CustomDebugStringConvertible {
 
     /// Called when the widget's size changes.
     ///
-    /// The handler receives the new width and height.
+    /// The handler receives the new width and height, right after GTK has laid
+    /// the widget out. For a widget that is not on screen yet, the first call
+    /// reports its first size.
     ///
     /// ```swift
     /// widget.onSizeAllocate { width, height in
@@ -640,11 +642,18 @@ open class Widget: GObjectRef, @preconcurrency CustomDebugStringConvertible {
     /// ```
     @discardableResult
     public func onSizeAllocate(_ handler: @escaping @MainActor (Int, Int) -> Void) -> SignalConnection {
-        // The handler is owned by the widget, so its pointer outlives every call.
-        let widget = widgetPointer
-        return SignalHelper.onNotify(self, property: .width) {
-            handler(Int(gtk_widget_get_width(widget)), Int(gtk_widget_get_height(widget)))
+        // The handlers are owned by the widget, so its pointer outlives them.
+        let observer = SizeObserver(widget: widgetPointer, handler: handler)
+        let realized = SignalHelper.connect(self, signal: .custom("realize")) { observer.attach() }
+        let unrealized = SignalHelper.connect(self, signal: .custom("unrealize")) { observer.detach() }
+        realized.onDisconnect = {
+            observer.detach()
+            unrealized.disconnect()
         }
+        if gtk_widget_get_realized(widgetPointer) != 0 {
+            observer.attach()
+        }
+        return realized
     }
 
     // MARK: - Cursor
@@ -865,4 +874,43 @@ func transientParentPointer(_ widget: Widget?) -> UnsafeMutablePointer<CAdwaita.
     let isWindow = g_type_check_instance_is_a(
         pointer.assumingMemoryBound(to: GTypeInstance.self), gtk_window_get_type())
     return isWindow != 0 ? pointer.assumingMemoryBound(to: CAdwaita.GtkWindow.self) : nil
+}
+
+/// Reports a widget's size changes. GTK 4 has no signal for them, but every
+/// allocation happens while the widget's surface emits `layout`; GTK's own
+/// handler, which allocates, was connected first and so has run by then.
+@MainActor
+private final class SizeObserver {
+    private let widget: UnsafeMutablePointer<GtkWidget>
+    private let handler: @MainActor (Int, Int) -> Void
+    private var size: (width: Int, height: Int)
+    private var layout: SignalConnection?
+
+    init(widget: UnsafeMutablePointer<GtkWidget>, handler: @escaping @MainActor (Int, Int) -> Void) {
+        self.widget = widget
+        self.handler = handler
+        size = (Int(gtk_widget_get_width(widget)), Int(gtk_widget_get_height(widget)))
+    }
+
+    /// Follows the surface the widget is on. Call once it is realized.
+    func attach() {
+        detach()
+        guard let native = gtk_widget_get_native(widget), let surface = gtk_native_get_surface(native) else { return }
+        let object = GObjectRef(borrowing: UnsafeMutableRawPointer(surface))
+        layout = SignalHelper.connectUIntUInt(object, signal: .custom("layout")) { [weak self] _, _ in
+            self?.reportChange()
+        }
+    }
+
+    func detach() {
+        layout?.disconnect()
+        layout = nil
+    }
+
+    private func reportChange() {
+        let current = (width: Int(gtk_widget_get_width(widget)), height: Int(gtk_widget_get_height(widget)))
+        guard current != size else { return }
+        size = current
+        handler(current.width, current.height)
+    }
 }

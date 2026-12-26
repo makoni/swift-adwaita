@@ -209,11 +209,11 @@ static inline gboolean swiftadw_pixbuf_animation_is_static_image(GdkPixbufAnimat
     return gdk_pixbuf_animation_is_static_image(animation);
 }
 
-static inline GdkPixbufAnimationIter *swiftadw_pixbuf_animation_get_iter(
-    GdkPixbufAnimation *animation,
-    const GTimeVal *start_time
-) {
-    return gdk_pixbuf_animation_get_iter(animation, start_time);
+// The iterator's clock is ours: it starts at 0 and is given in milliseconds,
+// so Swift does not have to name the deprecated GTimeVal.
+static inline GdkPixbufAnimationIter *swiftadw_pixbuf_animation_get_iter(GdkPixbufAnimation *animation) {
+    GTimeVal start = { 0, 0 };
+    return gdk_pixbuf_animation_get_iter(animation, &start);
 }
 
 static inline int swiftadw_pixbuf_animation_get_width(GdkPixbufAnimation *animation) {
@@ -234,9 +234,10 @@ static inline int swiftadw_pixbuf_animation_iter_get_delay_time(GdkPixbufAnimati
 
 static inline gboolean swiftadw_pixbuf_animation_iter_advance(
     GdkPixbufAnimationIter *iter,
-    const GTimeVal *current_time
+    gint64 milliseconds
 ) {
-    return gdk_pixbuf_animation_iter_advance(iter, current_time);
+    GTimeVal time = { (glong)(milliseconds / 1000), (glong)(milliseconds % 1000) * 1000 };
+    return gdk_pixbuf_animation_iter_advance(iter, &time);
 }
 
 #pragma GCC diagnostic pop

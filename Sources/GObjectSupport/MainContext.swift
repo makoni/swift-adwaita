@@ -337,7 +337,10 @@ public enum MainContext {
         )
     }
 
-    private static func milliseconds(from duration: Duration) -> UInt32 {
+    static func milliseconds(from duration: Duration) -> UInt32 {
+        // Clamp before multiplying, so that a delay standing for "never" does
+        // not overflow.
+        guard duration < .milliseconds(Int64(UInt32.max)) else { return .max }
         let components = duration.components
         let secondsMilliseconds = components.seconds * 1_000
         let attosecondsMilliseconds = components.attoseconds / 1_000_000_000_000_000
