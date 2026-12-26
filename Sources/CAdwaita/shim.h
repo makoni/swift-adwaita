@@ -37,6 +37,11 @@ static inline void cadw_dispatch_main_queue_drain(void) {
 }
 #endif
 
+// An object's reference count at this moment. GLib changes it atomically.
+static inline guint cadw_object_ref_count(GObject *object) {
+    return (guint)g_atomic_int_get((gint *)&object->ref_count);
+}
+
 // ---------------------------------------------------------------------------
 // GTK compatibility helpers.
 // ---------------------------------------------------------------------------
